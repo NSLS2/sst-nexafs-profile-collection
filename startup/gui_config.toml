@@ -2,10 +2,10 @@
 header = "sst-gui-header"
 
 [gui.tabs]
-include = ["nbs-gui-queue", "nbs-gui-monitor", "nbs-gui-console", "kafka-table-tab", "ucal-tes-tab", "sst-gui-samples"]
+include = ["nbs-gui-queue", "nbs-gui-monitor", "nbs-gui-console", "zmq-table-tab", "ucal-tes-tab", "sst-gui-samples"]
 
 [gui.plans]
-include = ["nbs-gui-scan", "nbs-gui-move", "nbs-gui-xas", "nbs-gui-timescan", "nbs-gui-varscan", "nbs-gui-flyscan",  "ucal-tes-cal", "ucal-tes-setup", "nbs-gui-samplemove"]#, "sst-gui-energy-flyscan"]
+include = ["nbs-gui-scan", "nbs-gui-move", "nbs-gui-xas", "nbs-gui-timescan", "nbs-gui-varscan", "nbs-gui-flyscan",  "ucal-tes-cal", "ucal-tes-setup", "nbs-gui-samplemove", "nbs-agents-block"]#, "sst-gui-energy-flyscan"]
 
 
 [models.beamline]
