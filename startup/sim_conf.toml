@@ -35,4 +35,7 @@ i0 = { kind = "i0" }
 i1 = { kind = "i1" }
 ref = { kind = "ref" }
 m4d = { kind = "i0" }
-m4c = { kind = "i0" }
+m4c = { kind = "i0" }# Diagnostics start out of the beam (beam_map.toml blocks on them otherwise).
+dm7 = { value = 70, user_limits = [-20, 80] }      # FS13 in at -10, clear at 70
+dm8 = { value = 150, user_limits = [0, 160] }      # FS14 in at 30, clear at 150
+fs6_y = { value = -1.5, user_limits = [-12, 2] }   # FS6 in at -10, out at -1.5

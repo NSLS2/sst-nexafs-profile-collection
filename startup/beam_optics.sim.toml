@@ -35,11 +35,13 @@
 # downstream, much as the real slit does. The energy resolution itself is
 # not modelled. Replace this with real dispersion when nbs-sim has it.
 #
-# Not modelled: the front end, FOE slits and screens, the 15 mm PGM offset
-# (it doesn't change the angles), and every branch but C.
+# Not modelled: the front end, the FOE slits and the screens other than FS6,
+# the 15 mm PGM offset (it doesn't change the angles), and every branch but C.
 #
 # Mirror readbacks are the sim FMB hexapods' (mm for X/Y, mrad for P/R), so
-# scale = 1. PLACEHOLDER marks invented numbers.
+# scale = 1. Hexapod axes are in the lab frame for every mirror: X lateral,
+# Y vertical, Z longitudinal; P (pitch) is the main steering axis. So X is
+# the surface normal of M1 and M3C, Y that of M4C and M5C. PLACEHOLDER marks invented numbers.
 
 [optics]
 version = 1
@@ -71,6 +73,15 @@ width_mm = 40.0             # PLACEHOLDER
 pitch       = { pv = "XF:07IDA-OP{Mir:M1-Ax:P}Mtr_MON", units = "mrad" }
 translation = { pv = "XF:07IDA-OP{Mir:M1-Ax:X}Mtr_MON", units = "mm" }   # surface normal
 roll        = { pv = "XF:07IDA-OP{Mir:M1-Ax:R}Mtr_MON", units = "mrad" }
+
+[[element]]
+name = "fs6"                # FS6 screen in the FOE, seen by fs6_cam
+node = "fs6"
+type = "screen"
+s = 33.0                    # PLACEHOLDER: between M1 and the PGM
+extent_mm = [-10.0, 10.0, -10.0, 10.0]   # PLACEHOLDER
+blur_mm = 0.05
+inserted = { pv = "XF:07IDA1-BI{FS:06-Ax:Y}Mtr.RBV", between = [-11.0, -9.0] }
 
 [[element]]
 name = "pgm_aperture"       # M2 and grating widths
@@ -122,18 +133,19 @@ translation = { pv = "XF:07ID2-OP{Mir:M4CD-Ax:Y}Mtr_MON", units = "mm" }   # sur
 roll        = { pv = "XF:07ID2-OP{Mir:M4CD-Ax:R}Mtr_MON", units = "mrad" }
 
 [[element]]
+name = "multimesh"          # I0Up reference ladder, right after M4C
+node = "multimesh"
+type = "marker"
+s = 52.8                    # PLACEHOLDER
+
+[[element]]
 name = "dm7_screen"         # FS13 in DM7, seen by dm7_cam
 node = "dm7"
 type = "screen"
-s = 53.0                    # PLACEHOLDER: just after M4C
-extent_mm = [-10.0, 10.0, -10.0, 10.0]
+s = 53.3                    # PLACEHOLDER
+extent_mm = [-10.0, 10.0, -10.0, 10.0]   # PLACEHOLDER
 blur_mm = 0.05
-
-[[element]]
-name = "multimesh"          # I0Up reference ladder
-node = "multimesh"
-type = "marker"
-s = 54.0                    # PLACEHOLDER: after DM7 (RSoXS order)
+inserted = { pv = "XF:07ID2-BI{Diag:07-Ax:Y}Mtr.RBV", between = [-11.0, -9.0] }
 
 [[element]]
 name = "m5c"
@@ -148,6 +160,15 @@ width_mm = 30.0             # PLACEHOLDER
 pitch       = { pv = "XF:07ID2-OP{Mir:M5C-Ax:P}Mtr_MON", units = "mrad" }
 translation = { pv = "XF:07ID2-OP{Mir:M5C-Ax:Y}Mtr_MON", units = "mm" }   # surface normal
 roll        = { pv = "XF:07ID2-OP{Mir:M5C-Ax:R}Mtr_MON", units = "mrad" }
+
+[[element]]
+name = "dm8_screen"         # FS14 in DM8 (camera BPM:14)
+node = "dm8"
+type = "screen"
+s = 60.0                    # PLACEHOLDER: between M5C and the chamber
+extent_mm = [-10.0, 10.0, -10.0, 10.0]   # PLACEHOLDER
+blur_mm = 0.05
+inserted = { pv = "XF:07ID2-BI{Diag:08-Ax:Y}Mtr.RBV", between = [29.0, 31.0] }
 
 [[element]]
 name = "sample"

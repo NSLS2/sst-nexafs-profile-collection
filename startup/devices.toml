@@ -189,6 +189,24 @@ _target = "ophyd.EpicsSignal"
 prefix = "XF:07ID-BI[DO:1-Ch:0_0]Volt.VAL"
 name = "capacitor_box"
 
+[fs6_y]
+_node = "fs6"
+_target = "sst_base.motors.PrettyMotorFMBODeadband"
+_group = "motors"
+prefix = "XF:07IDA1-BI{FS:06-Ax:Y}Mtr"
+name = "FS6 screen vertical translation"
+## FS6 fluorescent screen in the FOE: in at -10, out at -1.5.
+
+[fs6_cam]
+_node = "fs6"
+_target = "sst_base.cameras.StandardProsilicawstatsFactory"
+_group = "cameras"
+prefix = "XF:07ID-BI{BPM:6}"
+name = "fs6_cam"
+camera_name = "fs6_cam-1"
+date_template = "%Y/%m"
+read_attrs = ['tiff','stats5']
+
 [dm7]
 _node = "dm7"
 _target = "sst_base.motors.PrettyMotor"

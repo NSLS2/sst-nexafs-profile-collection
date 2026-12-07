@@ -76,3 +76,26 @@ def test_sim_loads_the_beam_map_device():
     bm = _toml("devices_sim.toml")["beam_map"]
     assert bm["map_file"] == "beam_map.toml"
     assert bm["endstation"] == "nexafs"
+
+
+def _holds(cond, x):
+    ops = {"eq": x.__eq__, "ne": x.__ne__, "lt": x.__lt__, "le": x.__le__,
+           "gt": x.__gt__, "ge": x.__ge__}
+    for op, v in cond.items():
+        if op == "between":
+            return v[0] <= x <= v[1]
+        if op in ops:
+            return ops[op](v)
+    raise ValueError(cond)
+
+
+def test_sim_diagnostics_start_out_of_the_beam():
+    """The sim's starting motor positions don't block the map, and the
+    screens' in positions do."""
+    nodes = _toml("beam_map.toml")["nodes"]
+    sim = _toml("sim_conf.toml")["devices"]
+    for device, node, in_pos in [("dm7", "dm7", -10), ("dm8", "dm8", 30),
+                                 ("fs6_y", "fs6", -10)]:
+        cond = nodes[node]["blocked_when"]
+        assert not _holds(cond, sim[device]["value"]), device
+        assert _holds(cond, in_pos), device
