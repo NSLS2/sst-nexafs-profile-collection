@@ -85,3 +85,5 @@ target/
 !.pixi/config.toml
 
 history.sqlite
+# Reference documents kept beside the startup files, not in git
+startup/appendix_b.pdf

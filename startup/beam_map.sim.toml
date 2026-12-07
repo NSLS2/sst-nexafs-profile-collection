@@ -1,0 +1,35 @@
+# Sim overlay for beam_map.toml: the beam map IOC reads it only in sim mode
+# (NBS_SIM_MODE=1), and nbs-sim's detectors then read their beam from the map
+# IOC. The IOC serves, per node, Transmission, Flux (ring current times the
+# transmissions upstream), Energy and Bandwidth. Only [beam] flux and node
+# transmission, energy and bandwidth may be set: an input is
+# { pv = ..., scale = ... }, { value = ... } or a bare number.
+#
+# Shutters, gate valves and the multimesh act through blocked_when already.
+# Every other transmission comes from the optics IOC (beam_optics.sim.toml,
+# NBS_OPTICS:<node>:Transmission): mirror clipping, the PGM aperture and
+# slit C's gap all act on the traced rays, so cameras see them too. Without
+# the optics IOC these PVs are disconnected, which sim mode ignores (1).
+
+[beam]
+# nbs-sim's RingCurrent serves the DCCT PV (mA).
+flux = { pv = "SR:OPS-BI{DCCT:1}I:Real-I" }
+
+[nodes.m1]
+transmission = { pv = "NBS_OPTICS:m1:Transmission" }
+
+[nodes.pgm]
+transmission = { pv = "NBS_OPTICS:pgm:Transmission" }
+energy = { pv = "XF:07ID1-OP{Mono:PGM1-Ax::ENERGY_MON" }
+
+[nodes.m3c]
+transmission = { pv = "NBS_OPTICS:m3c:Transmission" }
+
+[nodes.slit_c]
+transmission = { pv = "NBS_OPTICS:slit_c:Transmission" }
+
+[nodes.m4c]
+transmission = { pv = "NBS_OPTICS:m4c:Transmission" }
+
+[nodes.m5c]
+transmission = { pv = "NBS_OPTICS:m5c:Transmission" }

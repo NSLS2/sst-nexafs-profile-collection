@@ -1,0 +1,166 @@
+# Beam map of NEXAFS on SST-1 (7-ID-1), for the beam map IOC.
+#
+# The map IOC (nbs-map-ioc) reads this file, watches the PVs named in the
+# conditions, and serves four read-only status PVs per node:
+#   {prefix}{node}:Blocking      this node stops the beam
+#   {prefix}{node}:PathClear     nothing upstream of this node blocks
+#   {prefix}{node}:BeamExpected  path clear, not blocking, and beam on
+#   {prefix}{node}:Reason        why not: the closest blocker, or "" with beam
+# nbs-bl reads the same file for the node tree only (nbs_bl.beam_map), and
+# devices.toml places devices on nodes with `_node`.
+#
+# Node keys: upstream, desc, blocked_when, selected_when. A condition is
+# { pv = "...", <op> = value } with op one of eq ne lt le gt ge, or
+# between = [lo, hi] (inclusive). A list of blocked_when conditions blocks if
+# any holds.
+#
+# Path: EPU60 -> M1 -> PGM -> M3C -> slit C -> (through the RSoXS chamber)
+# -> M4C -> M5C -> NEXAFS/XPS. Only the NEXAFS endstation is mapped. Order
+# from the RSoXS profile's devices.toml (upstream to downstream along SST-1);
+# mirror and slit C positions from FMB Oxford's SST functional specification,
+# appendix B (z in mm). Front-end slits, masks and screens upstream of the
+# PGM are left out. Nodes marked CHECK are placed by the RSoXS order alone.
+#
+# Shutter and gate valve conditions follow the open values in devices.toml:
+# the PPS shutters and gv14/gv14a/gv15 read 0 when open, gv26/gv27/gv27a/gv28
+# read 1.
+
+[map]
+name = "nexafs"
+prefix = "XF:07ID1-NEXAFSMap:"
+desc = "NEXAFS beam: EPU60, SST-1 soft optics (M1, PGM, M3C, slit C, M4C, M5C) to the NEXAFS/XPS chamber"
+
+[beam]
+# Any stored current can mean beam for users.
+on_when = { pv = "SR:OPS-BI{DCCT:1}I:Real-I", gt = 1 }
+
+[status.ring_status]
+pv = "SR-OPS{}Mode-Sts"
+desc = "NSLS-II operating mode"
+
+[status.endstation_select]
+# CHECK: which value means NEXAFS, and whether another selection should block.
+pv = "XF:07ID1-CT{Bl-Ctrl}Endstn-Sel"
+desc = "SST-1 endstation selection"
+
+[status.pgm_energy]
+pv = "XF:07ID1-OP{Mono:PGM1-Ax::ENERGY_MON"
+desc = "PGM energy (eV)"
+
+[status.m2_stripe]
+pv = "XF:07ID1-OP{Mono:PGM1-Ax:MirX}Mtr_TYPE_MON"
+desc = "Selected M2 mirror stripe"
+
+[nodes.epu60]
+desc = "EPU60 undulator, the SST-1 source (z = 1.25 m)."
+
+[nodes.fe_shutter]
+upstream = "epu60"
+desc = "Front-end photon shutter (Sh:FE), shared by SST-1 and SST-2, controlled by the facility."
+blocked_when = { pv = "XF:07ID-PPS{Sh:FE}Pos-Sts", ne = 0 }
+
+[nodes.m1]
+upstream = "fe_shutter"
+desc = "M1 plane mirror (z = 28.58 m). Deflects the beam 3 degrees horizontally; its pitch steers the beam side to side."
+
+[nodes.psh4]
+upstream = "m1"
+desc = "Hutch photon shutter PSh:4, after the FOE slits and FS6 screen."
+blocked_when = { pv = "XF:07IDA-PPS{PSh:4}Pos-Sts", ne = 0 }
+
+[nodes.gv14]
+upstream = "psh4"
+desc = "Pre-mono gate valve (FS:6 GV:1)."
+blocked_when = { pv = "XF:07IDA-VA:2{FS:6-GV:1}Pos-Sts", ne = 0 }
+
+[nodes.gv14a]
+upstream = "gv14"
+desc = "Mono gate valve (FS:6 GV:2)."
+blocked_when = { pv = "XF:07IDA-VA:2{FS:6-GV:2}Pos-Sts", ne = 0 }
+
+[nodes.pgm]
+upstream = "gv14a"
+desc = "Plane-grating monochromator (z = 40.08-41.17 m): plane M2 and a grating that focuses the beam vertically on slit C. It raises the beam 15 mm."
+
+[nodes.gv15]
+upstream = "pgm"
+desc = "Gate valve after the PGM (Mono:PGM GV:1)."
+blocked_when = { pv = "XF:07IDB-VA:2{Mono:PGM-GV:1}Pos-Sts", ne = 0 }
+
+[nodes.m3c]
+upstream = "gv15"
+desc = "M3C tangential-ellipse mirror in the M3ABC chamber (z = 42.06 m). Deflects the beam 3 degrees horizontally and focuses it horizontally on slit C; its pitch steers the beam side to side."
+
+[nodes.psh10]
+upstream = "m3c"
+desc = "Photon shutter PSh:10, after M3."
+blocked_when = { pv = "XF:07IDA-PPS{PSh:10}Pos-Sts", ne = 0 }
+
+[nodes.gv26]
+upstream = "psh10"
+desc = "Gate valve after M3C (Mir:M3C GV:1)."
+blocked_when = { pv = "XF:07IDB-VA:2{Mir:M3C-GV:1}Pos-Sts", ne = 1 }
+
+[nodes.dm6]
+upstream = "gv26"
+desc = "Diagnostic module DM6 with screen FS12 and a photodiode, just upstream of slit C."
+
+[nodes.slit_c]
+upstream = "dm6"
+desc = "Precision slit C (Slt:11, z = 48.53 m), the PGM exit slit for the C branch. Its vertical gap sets the energy resolution and the flux."
+
+[nodes.gv27]
+upstream = "slit_c"
+desc = "Gate valve after slit C (Slt:C GV:1)."
+blocked_when = { pv = "XF:07IDB-VA:3{Slt:C-GV:1}Pos-Sts", ne = 1 }
+
+[nodes.gv27a]
+upstream = "gv27"
+desc = "RSoXS I0-to-main-chamber gate valve. The NEXAFS beam passes through the RSoXS chamber."
+blocked_when = { pv = "XF:07IDB-VA:2{RSoXS:Main-GV:1}Pos-Sts", ne = 1 }
+
+[nodes.gv28]
+upstream = "gv27a"
+desc = "Gate valve downstream of RSoXS (BT:1 GV:1)."
+blocked_when = { pv = "XF:07IDB-VA:2{BT:1-GV:1}Pos-Sts", ne = 1 }
+
+[nodes.psh7]
+upstream = "gv28"
+desc = "Photon shutter PSh:7, the NEXAFS shutter (default shutter)."
+blocked_when = { pv = "XF:07IDA-PPS{PSh:7}Pos-Sts", ne = 0 }
+
+[nodes.m4c]
+upstream = "psh7"
+desc = "M4C ellipsoidal mirror in the M4CD chamber (z = 53.5 m). Deflects the beam 3 degrees up and refocuses slit C at the uNEXAFS imaging position (z = 65.09 m), about 3 m past the NEXAFS sample; its pitch steers the beam up and down."
+
+[nodes.dm7]
+upstream = "m4c"
+desc = "Diagnostic module DM7 with screen FS13 (camera dm7_cam) and a photodiode."
+# CHECK: blocking positions of XF:07ID2-BI{Diag:07-Ax:Y}Mtr (photodiode at -15).
+
+[nodes.multimesh]
+upstream = "dm7"
+desc = "I0Up multimesh reference ladder (energy reference meshes, i0). The phosphor screen and the photodiode positions stop the beam."
+# CHECK: position; RSoXS lists the I0Up ladder after DM7, before LARIAT 1.
+blocked_when = [
+    { pv = "XF:07ID1-BI{I0Up-Ax:MMesh}Mtr.RBV", between = [4.0, 6.0] },
+    { pv = "XF:07ID1-BI{I0Up-Ax:MMesh}Mtr.RBV", between = [149.0, 153.0] },
+]
+
+[nodes.psh8]
+upstream = "multimesh"
+desc = "Photon shutter PSh:8 (LARIAT 1)."
+# CHECK: in the NEXAFS path? Until confirmed it never blocks.
+
+[nodes.m5c]
+upstream = "psh8"
+desc = "M5C plane mirror (z = 60.12 m). Deflects the beam 2 degrees down, onto the NEXAFS/XPS chamber; its pitch steers the beam up and down."
+
+[nodes.dm8]
+upstream = "m5c"
+desc = "Diagnostic module DM8 with a photodiode."
+# CHECK: blocking positions of XF:07ID2-BI{Diag:08-Ax:Y}Mtr.
+
+[nodes.nexafs]
+upstream = "dm8"
+desc = "NEXAFS/XPS chamber (z = 62.12 m) with the sample manipulator. The beam is converging here: its focus is about 3 m downstream."

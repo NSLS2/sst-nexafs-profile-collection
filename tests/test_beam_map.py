@@ -1,0 +1,78 @@
+"""The beam map, its sim overlay, the optics layout and devices.toml agree.
+
+Offline: reads the startup files only (no IOCs, no nbs-sim)."""
+
+import tomllib
+from pathlib import Path
+
+from nbs_bl.beam_map import read_map_file
+
+STARTUP = Path(__file__).resolve().parent.parent / "startup"
+
+
+def _toml(name):
+    with open(STARTUP / name, "rb") as f:
+        return tomllib.load(f)
+
+
+def _path_order():
+    """Node names from the source down the single NEXAFS path."""
+    nodes = _toml("beam_map.toml")["nodes"]
+    down = {v["upstream"]: k for k, v in nodes.items() if "upstream" in v}
+    (node,) = [k for k, v in nodes.items() if "upstream" not in v]
+    order = [node]
+    while node in down:
+        node = down[node]
+        order.append(node)
+    assert len(order) == len(nodes), "the map is not a single path"
+    return order
+
+
+def test_map_parses():
+    spec = read_map_file(str(STARTUP / "beam_map.toml"))
+    assert "nexafs" in spec["nodes"]
+
+
+def test_devices_sit_on_map_nodes():
+    nodes = set(_toml("beam_map.toml")["nodes"])
+    devices = _toml("devices.toml")
+    bad = {k: v["_node"] for k, v in devices.items()
+           if isinstance(v, dict) and "_node" in v and v["_node"] not in nodes}
+    assert not bad
+
+
+def test_overlay_nodes_exist():
+    nodes = set(_toml("beam_map.toml")["nodes"])
+    assert set(_toml("beam_map.sim.toml")["nodes"]) <= nodes
+
+
+def test_optics_elements_follow_the_path():
+    order = _path_order()
+    optics = _toml("beam_optics.sim.toml")
+    assert optics["source"]["node"] == order[0]
+    els = optics["element"]
+    assert all(e["node"] in order for e in els)
+    # elements increase in s, and their nodes go down the path
+    assert [e["s"] for e in els] == sorted(e["s"] for e in els)
+    idx = [order.index(e["node"]) for e in els]
+    assert idx == sorted(idx)
+
+
+def test_optics_transmissions_feed_the_overlay():
+    """Every optics node with a clipping element reports its transmission
+    to the map, and the overlay lists only optics transmissions."""
+    optics = _toml("beam_optics.sim.toml")
+    overlay = _toml("beam_map.sim.toml")["nodes"]
+    clipping = {e["node"] for e in optics["element"]
+                if e["type"] in ("mirror", "slit", "aperture", "attenuator")}
+    for node in clipping:
+        assert overlay[node]["transmission"]["pv"] == f"NBS_OPTICS:{node}:Transmission"
+    for node, phys in overlay.items():
+        if "transmission" in phys:
+            assert phys["transmission"]["pv"].startswith("NBS_OPTICS:")
+
+
+def test_sim_loads_the_beam_map_device():
+    bm = _toml("devices_sim.toml")["beam_map"]
+    assert bm["map_file"] == "beam_map.toml"
+    assert bm["endstation"] == "nexafs"
