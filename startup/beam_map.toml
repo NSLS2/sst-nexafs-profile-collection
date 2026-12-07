@@ -149,8 +149,8 @@ blocked_when = [
 
 [nodes.psh8]
 upstream = "multimesh"
-desc = "Photon shutter PSh:8 (LARIAT 1)."
-# CHECK: in the NEXAFS path? Until confirmed it never blocks.
+desc = "Photon shutter PSh:8 (LARIAT 1), in the NEXAFS path."
+blocked_when = { pv = "XF:07IDA-PPS{PSh:8}Pos-Sts", ne = 0 }
 
 [nodes.m5c]
 upstream = "psh8"
