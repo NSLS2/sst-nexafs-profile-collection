@@ -15,7 +15,7 @@
 # any holds.
 #
 # Path: EPU60 -> M1 -> PGM -> M3C -> slit C -> (through the RSoXS chamber)
-# -> M4C -> multimesh -> M5C -> NEXAFS/XPS. Only the NEXAFS endstation is mapped. Order
+# -> M4C -> multimesh -> NEXAFS/XPS (M5C has been removed). Only the NEXAFS endstation is mapped. Order
 # from the RSoXS profile's devices.toml (upstream to downstream along SST-1);
 # mirror and slit C positions from FMB Oxford's SST functional specification,
 # appendix B (z in mm). Front-end slits, masks and screens upstream of the
@@ -28,7 +28,7 @@
 [map]
 name = "nexafs"
 prefix = "XF:07ID1-NEXAFSMap:"
-desc = "NEXAFS beam: EPU60, SST-1 soft optics (M1, PGM, M3C, slit C, M4C, M5C) to the NEXAFS/XPS chamber"
+desc = "NEXAFS beam: EPU60, SST-1 soft optics (M1, PGM, M3C, slit C, M4C) to the NEXAFS/XPS chamber"
 
 [beam]
 # Any stored current can mean beam for users.
@@ -136,7 +136,7 @@ blocked_when = { pv = "XF:07IDA-PPS{PSh:7}Pos-Sts", ne = 0 }
 
 [nodes.m4c]
 upstream = "psh7"
-desc = "M4C ellipsoidal mirror in the M4CD chamber (z = 53.5 m). Deflects the beam 3 degrees up and refocuses slit C at the uNEXAFS imaging position (z = 65.09 m), about 3 m past the NEXAFS sample; its pitch steers the beam up and down."
+desc = "M4C ellipsoidal mirror in the M4CD chamber (z = 53.5 m). Deflects the beam 3 degrees up and refocuses slit C on the NEXAFS sample, 8.67 m downstream; its pitch steers the beam up and down."
 
 [nodes.multimesh]
 upstream = "m4c"
@@ -156,15 +156,11 @@ upstream = "dm7"
 desc = "Photon shutter PSh:8 (LARIAT 1), in the NEXAFS path."
 blocked_when = { pv = "XF:07IDA-PPS{PSh:8}Pos-Sts", ne = 0 }
 
-[nodes.m5c]
-upstream = "psh8"
-desc = "M5C plane mirror (z = 60.12 m). Deflects the beam 2 degrees down, onto the NEXAFS/XPS chamber; its pitch steers the beam up and down."
-
 [nodes.dm8]
-upstream = "m5c"
+upstream = "psh8"
 desc = "Diagnostic module DM8: screen FS14 (BPM:14) in at 30, clear at 150, and a photodiode. Anywhere below 145 it stops the beam."
 blocked_when = { pv = "XF:07ID2-BI{Diag:08-Ax:Y}Mtr.RBV", lt = 145 }
 
 [nodes.nexafs]
 upstream = "dm8"
-desc = "NEXAFS/XPS chamber (z = 62.12 m) with the sample manipulator. The beam is converging here: its focus is about 3 m downstream."
+desc = "NEXAFS/XPS chamber with the sample manipulator, at the M4C focus. Design spot 32 x 44 um FWHM; measured never better than about 0.5 x 0.5 mm."

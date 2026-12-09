@@ -30,6 +30,3 @@ transmission = { pv = "NBS_OPTICS:slit_c:Transmission" }
 
 [nodes.m4c]
 transmission = { pv = "NBS_OPTICS:m4c:Transmission" }
-
-[nodes.m5c]
-transmission = { pv = "NBS_OPTICS:m5c:Transmission" }

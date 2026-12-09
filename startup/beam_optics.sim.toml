@@ -14,9 +14,11 @@
 #   M3C       42.062   40.830    3 deg horizontal         tangential ellipse
 #   slit C    48.527   47.330
 #   M4C       53.500   52.330    3 deg up                 ellipsoid
-#   M5C       60.122   58.997    2 deg down               plane
-#   NEXAFS    62.116   61.002
-#   (uNEXAFS imaging, the M4C focus without M5C: 65.093 m, s = 64.001)
+#   NEXAFS              61.002   (the M4C focus)
+#
+# M5C (FMB: z = 60.122, 2 deg down onto NEXAFS/XPS) has since been removed
+# (Jamie, 2026-12). The NEXAFS sample is taken to stay at the M4C focus,
+# 8.672 m along the beam from M4C; its lab z and height are not modelled.
 #
 # Mirrors, source and gratings: NIST SST final design report (FDR, 2017),
 # sections 2.1 and 2.4 (tables 2.1, 2.9, 2.12, 2.15, 2.17). Mirror
@@ -26,13 +28,12 @@
 #   horizontally (1/f = 1/40.830 + 1/6.500), as FMB places them. The PGM
 #   grating focuses it on slit C vertically; the engine has no grating, so
 #   M3C's focal_y stands in for it.
-# - M4C (ellipsoid): slit C 5.00 m upstream, image 8.67 m downstream, i.e.
-#   at the NEXAFS/XPS sample (s = 61.0) by design (FDR table 2.3: 32 x 44 um
-#   FWHM there). The beamline staff say the focus is at uNEXAFS imaging
-#   instead, so this layout follows them: M4C refocuses slit C, in both
-#   planes, 11.672 m downstream (1/f = 1/5.000 + 1/11.672), which with plane
-#   M5C is 3.0 m past the NEXAFS sample. OPEN: which is right (the
-#   questions document); for the design focus set focal_x/y_m = 3.171.
+# - M4C (ellipsoid): images slit C (5.00 m upstream) on the NEXAFS sample
+#   (8.672 m downstream), in both planes: 1/f = 1/5.000 + 1/8.672. The staff
+#   confirm the focus is at NEXAFS. The design spot is 32 x 44 um FWHM (FDR
+#   table 2.3), and this ideal model gives tens of um, but the measured spot
+#   has never been better than ~0.5 x 0.5 mm, for reasons not known. The
+#   model does not reproduce that (see the questions document).
 #
 # Slit C and dispersion: the engine traces no dispersion, so a real source
 # would image on slit C as a ~1 um line and any gap would pass everything.
@@ -48,7 +49,7 @@
 # Mirror readbacks are the sim FMB hexapods' (mm for X/Y, mrad for P/R), so
 # scale = 1. Hexapod axes are in the lab frame for every mirror: X lateral,
 # Y vertical, Z longitudinal; P (pitch) is the main steering axis. So X is
-# the surface normal of M1 and M3C, Y that of M4C and M5C. PLACEHOLDER marks invented numbers.
+# the surface normal of M1 and M3C, Y that of M4C. PLACEHOLDER marks invented numbers.
 
 [optics]
 version = 1
@@ -135,8 +136,8 @@ side = 1
 theta_mrad = 26.18
 length_mm = 230.0           # active area (substrate 270 x 35); footprint 225 x 5.5
 width_mm = 15.0             # Au
-focal_x_m = 3.500           # slit C on the uNEXAFS imaging position
-focal_y_m = 3.500
+focal_x_m = 3.172           # slit C on the NEXAFS sample
+focal_y_m = 3.172
 pitch       = { pv = "XF:07ID2-OP{Mir:M4CD-Ax:P}Mtr_MON", units = "mrad" }
 translation = { pv = "XF:07ID2-OP{Mir:M4CD-Ax:Y}Mtr_MON", units = "mm" }   # surface normal
 roll        = { pv = "XF:07ID2-OP{Mir:M4CD-Ax:R}Mtr_MON", units = "mrad" }
@@ -157,24 +158,10 @@ blur_mm = 0.05
 inserted = { pv = "XF:07ID2-BI{Diag:07-Ax:Y}Mtr.RBV", between = [-11.0, -9.0] }
 
 [[element]]
-name = "m5c"
-node = "m5c"
-type = "mirror"
-s = 58.997
-plane = "y"                 # deflects down by 2 deg
-side = -1
-theta_mrad = 17.45          # 1.0 deg grazing
-length_mm = 100.0           # active area (substrate 120 x 35); footprint 78 x 1.3
-width_mm = 15.0             # Au
-pitch       = { pv = "XF:07ID2-OP{Mir:M5C-Ax:P}Mtr_MON", units = "mrad" }
-translation = { pv = "XF:07ID2-OP{Mir:M5C-Ax:Y}Mtr_MON", units = "mm" }   # surface normal
-roll        = { pv = "XF:07ID2-OP{Mir:M5C-Ax:R}Mtr_MON", units = "mrad" }
-
-[[element]]
 name = "dm8_screen"         # FS14 in DM8 (camera BPM:14)
 node = "dm8"
 type = "screen"
-s = 60.0                    # PLACEHOLDER: between M5C and the chamber
+s = 60.0                    # PLACEHOLDER: ~1 m before the chamber
 extent_mm = [-10.0, 10.0, -10.0, 10.0]   # PLACEHOLDER
 blur_mm = 0.05
 inserted = { pv = "XF:07ID2-BI{Diag:08-Ax:Y}Mtr.RBV", between = [29.0, 31.0] }

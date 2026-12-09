@@ -462,14 +462,6 @@ prefix = "XF:07IDA-OP{Mir:M1"
 name = "SST 1 Mirror 1 fmb"
 
 
-[mir5]
-_node = "m5c"
-_target = "sst_base.mirrors.FMBHexapodMirror"
-_group = "mirrors"
-kind = "hinted"
-prefix = "XF:07ID2-OP{Mir:M5C"
-name = "SST 1 Mirror 5 fmb"
-
 [Exit_Slit]
 _node = "slit_c"
 _target = "sst_base.motors.PrettyMotor"
