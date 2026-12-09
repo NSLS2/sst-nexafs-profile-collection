@@ -189,6 +189,29 @@ _target = "ophyd.EpicsSignal"
 prefix = "XF:07ID-BI[DO:1-Ch:0_0]Volt.VAL"
 name = "capacitor_box"
 
+## Front-end X-Y slits for the EPU60 (do not move in normal operation).
+## CHECK: the RSoXS profile has these PVs but they never connected (positions
+## None), so the device stays off until the PVs are confirmed.
+#[slits_fe]
+#_node = "fe_slits"
+#_target = "sst_base.slits.QuadSlits"
+#_group = "motors"
+#prefix = "FE:C07A-OP{Slt:34-Ax:"
+#name = "EPU60 frontend slits"
+#kind = "hinted"
+#concurrent = 1
+
+[slits_foe]
+## FOE (pink-beam) slits after M1 and FS1. Do not move in normal operation.
+_node = "foe_slits"
+_target = "sst_base.slits.FMBOQuadSlits"
+_group = "motors"
+kind = "hinted"
+prefix = "XF:07IDA-OP{Slt:01-Ax:"
+name = "FOE slits"
+concurrent = 1
+_baseline = true
+
 [fs6_y]
 _node = "fs6"
 _target = "sst_base.motors.PrettyMotorFMBODeadband"

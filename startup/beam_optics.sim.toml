@@ -47,7 +47,12 @@
 # downstream, much as the real slit does. The energy resolution itself is
 # not modelled. Replace this with real dispersion when nbs-sim has it.
 #
-# Not modelled: the front end, the FOE slits and the screens other than FS6,
+# The FE and FOE slits are modelled; both should normally be left alone.
+# Slit blades are edge positions in the beam frame (mm, + = up/outboard), as
+# sst_base's QuadSlits read them. CHECK that the real blades read that way.
+#
+# Not modelled: the FE fixed mask and the rest of the front end, screens
+# other than FS6,
 # the 15 mm PGM offset (it doesn't change the angles), and every branch but C.
 #
 # Mirror readbacks are the sim FMB hexapods' (mm for X/Y, mrad for P/R), so
@@ -68,11 +73,23 @@ node = "epu60"
 s = 0.0
 undulator_length_m = 0.84           # EPU60: 14 periods of 60 mm (FDR table 2.1)
 energy = { pv = "XF:07ID1-OP{Mono:PGM1-Ax::ENERGY_MON", units = "eV", default = 500 }
-# 7-ID is a low-beta straight; the EPU60 centre is 1.25 m downstream of the
-# waist (FDR 2.1). x: NSLS-II low-beta lattice (beta_x 1.84 m, emittance
-# 0.9 nm; to confirm) carried to 1.25 m. y: would be 4.5 um / 2.6 urad, but
-# is inflated to stand in for the PGM dispersion at slit C.
-sigma_e = { x_mm = 0.049, xp_mrad = 0.022, y_mm = 0.157, yp_mrad = 0.0026 }
+# 7-ID is a low-beta (short) straight; the EPU60 centre is 1.25 m downstream
+# of its waist (FDR 2.1). NSLS-II accelerator parameters: beta_x, beta_y =
+# 1.8, 1.1 m at the short-straight centre, emittance_x 747 pm (all-ID
+# lattice; 957 pm with 3 DWs). Carried to 1.25 m: sigma_x 45 um, x' 20 urad.
+# y: emittance_y not given (assumed 7.5 pm, 1% coupling: 4.4 um, 2.6 urad),
+# but the size is inflated to stand in for the PGM dispersion at slit C.
+sigma_e = { x_mm = 0.045, xp_mrad = 0.020, y_mm = 0.157, yp_mrad = 0.0026 }
+
+[[element]]
+name = "fe_slits"           # front-end X-Y slits; PVs not known yet, so fixed open
+node = "fe_slits"
+type = "slit"
+s = 20.0                    # PLACEHOLDER: after the fixed mask (~17 m), before M1
+top      = 3.0              # PLACEHOLDER: about the 0.3 mrad mask aperture
+bottom   = -3.0
+inboard  = -5.0             # PLACEHOLDER: about the 0.5 mrad mask aperture
+outboard = 5.0
 
 [[element]]
 name = "m1"
@@ -87,6 +104,26 @@ width_mm = 60.0             # three stripes: C, Au, Ni
 pitch       = { pv = "XF:07IDA-OP{Mir:M1-Ax:P}Mtr_MON", units = "mrad" }
 translation = { pv = "XF:07IDA-OP{Mir:M1-Ax:X}Mtr_MON", units = "mm" }   # surface normal
 roll        = { pv = "XF:07IDA-OP{Mir:M1-Ax:R}Mtr_MON", units = "mrad" }
+
+[[element]]
+name = "fs1"                # FS1 white-beam stop / mask frame (fs1_cam)
+node = "fs1"
+type = "aperture"
+s = 29.0                    # PLACEHOLDER: white-beam diagnostic module after M1
+shape = "rect"
+half_x_mm = 10.0            # PLACEHOLDER
+half_y_mm = 10.0            # PLACEHOLDER
+
+[[element]]
+name = "foe_slits"          # FOE (pink-beam) slits Slt:01 (slits_foe)
+node = "foe_slits"
+type = "slit"
+s = 30.0                    # PLACEHOLDER: after FS1, before FS6
+# defaults (open, PLACEHOLDER) hold while the PVs are absent, as in the sim
+top      = { pv = "XF:07IDA-OP{Slt:01-Ax:T}Mtr.RBV", default = 5.0 }
+bottom   = { pv = "XF:07IDA-OP{Slt:01-Ax:B}Mtr.RBV", default = -5.0 }
+inboard  = { pv = "XF:07IDA-OP{Slt:01-Ax:I}Mtr.RBV", default = -5.0 }
+outboard = { pv = "XF:07IDA-OP{Slt:01-Ax:O}Mtr.RBV", default = 5.0 }
 
 [[element]]
 name = "fs6"                # FS6 screen in the FOE, seen by fs6_cam

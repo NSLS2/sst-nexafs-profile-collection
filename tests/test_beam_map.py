@@ -99,3 +99,18 @@ def test_sim_diagnostics_start_out_of_the_beam():
         cond = nodes[node]["blocked_when"]
         assert not _holds(cond, sim[device]["value"]), device
         assert _holds(cond, in_pos), device
+
+
+def test_sim_beam_passes_the_fe_and_foe_slits():
+    """nbs-sim's quad slits would start closed, so the FOE slits are left out
+    of the sim, and every slit blade the optics trace reads without a live
+    PV sits open (top/outboard above 0, bottom/inboard below)."""
+    assert "slits_foe" in _toml("devices.toml")
+    assert "slits_foe" in _toml("devices_sim.toml")["_remove"]
+    elements = {e["name"]: e for e in _toml("beam_optics.sim.toml")["element"]}
+    for name in ("fe_slits", "foe_slits"):
+        el = elements[name]
+        for blade, sign in (("top", 1), ("outboard", 1), ("bottom", -1), ("inboard", -1)):
+            spec = el[blade]
+            open_at = spec["default"] if isinstance(spec, dict) else spec
+            assert sign * open_at > 0, (name, blade)

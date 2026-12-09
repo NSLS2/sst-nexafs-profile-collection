@@ -14,12 +14,17 @@
 # between = [lo, hi] (inclusive). A list of blocked_when conditions blocks if
 # any holds.
 #
-# Path: EPU60 -> M1 -> PGM -> M3C -> slit C -> (through the RSoXS chamber)
+# Path: EPU60 -> FE slits -> M1 -> FS1 mask -> FOE slits -> PGM -> M3C -> slit C -> (through the RSoXS chamber)
 # -> M4C -> multimesh -> NEXAFS/XPS (M5C has been removed). Only the NEXAFS endstation is mapped. Order
 # from the RSoXS profile's devices.toml (upstream to downstream along SST-1);
 # mirror and slit C positions from FMB Oxford's SST functional specification,
-# appendix B (z in mm). Front-end slits, masks and screens upstream of the
-# PGM are left out. Nodes marked CHECK are placed by the RSoXS order alone.
+# appendix B (z in mm). The front-end and FOE slits are mapped but have no
+# blocking condition (closing them is a gap, not one PV); in sim the optics
+# IOC's transmission covers them. Nodes marked CHECK are placed by the RSoXS
+# order alone.
+#
+# The FE and FOE slits define the beam for everything downstream and should
+# normally not be moved.
 #
 # Shutter and gate valve conditions follow the open values in devices.toml:
 # the PPS shutters and gv14/gv14a/gv15 read 0 when open, gv26/gv27/gv27a/gv28
@@ -54,8 +59,12 @@ desc = "Selected M2 mirror stripe"
 [nodes.epu60]
 desc = "EPU60 undulator, the SST-1 source (z = 1.25 m)."
 
-[nodes.fe_shutter]
+[nodes.fe_slits]
 upstream = "epu60"
+desc = "Front-end X-Y slits for the EPU60 beam (each SST undulator has its own), after the fixed mask (0.5 x 0.3 mrad, ~17 m). They define the beam; do not move them in normal operation. CHECK: PVs (RSoXS: FE:C07A-OP{Slt:34-Ax:T/B/I/O}, not working) and the order relative to Sh:FE."
+
+[nodes.fe_shutter]
+upstream = "fe_slits"
 desc = "Front-end photon shutter (Sh:FE), shared by SST-1 and SST-2, controlled by the facility."
 blocked_when = { pv = "XF:07ID-PPS{Sh:FE}Pos-Sts", ne = 0 }
 
@@ -63,8 +72,16 @@ blocked_when = { pv = "XF:07ID-PPS{Sh:FE}Pos-Sts", ne = 0 }
 upstream = "fe_shutter"
 desc = "M1 plane mirror (z = 28.58 m). Deflects the beam 3 degrees horizontally; its pitch steers the beam side to side."
 
-[nodes.fs6]
+[nodes.fs1]
 upstream = "m1"
+desc = "FS1 white-beam stop / mask in the white-beam diagnostic module after M1 (camera fs1_cam, BPM:1). A fixed rectangular frame that both SST beams pass through; it fluoresces, so the camera sees the beam's edge on it."
+
+[nodes.foe_slits]
+upstream = "fs1"
+desc = "FOE (pink-beam) slits Slt:01, four blades (slits_foe). They define the beam into the PGM; do not move them in normal operation."
+
+[nodes.fs6]
+upstream = "foe_slits"
 desc = "Fluorescent screen FS6 in the FOE (camera fs6_cam). In at -10, out at -1.5; inserted, it stops the beam."
 blocked_when = { pv = "XF:07IDA1-BI{FS:06-Ax:Y}Mtr.RBV", lt = -5 }
 

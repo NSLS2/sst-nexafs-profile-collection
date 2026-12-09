@@ -1,3 +1,9 @@
+# The FOE slits are left out of the sim: nbs-sim's quad slits start with
+# every blade at 0 (closed) and can't be given open positions yet, which
+# would block the traced beam. Without them, the optics IOC holds the blades
+# at their open defaults (beam_optics.sim.toml).
+_remove = ["slits_foe"]
+
 [tes]
 __merge__ = "replace"
 _target = "sst_base.detectors.mca.EpicsMCABase"
