@@ -51,12 +51,21 @@
 # Slit blades are edge positions in the beam frame (mm, + = up/outboard), as
 # sst_base's QuadSlits read them. CHECK that the real blades read that way.
 #
+# Screens FS6, FS13 and FS14 sit at 45 degrees to the beam; their cameras
+# show up as up and outboard to the left (Jamie). The screens here are
+# beam-normal; the camera mapping is for the cameras step.
+#
 # Not modelled: the FE fixed mask and the rest of the front end, screens
 # other than FS6,
 # the 15 mm PGM offset (it doesn't change the angles), and every branch but C.
 #
+# Positions of screens and masks: BNL drawing PD-SST-RAYT-0001 rev G (2019),
+# z from the straight centre, converted to s along the M1-PGM leg.
+#
 # Mirror readbacks are the sim FMB hexapods' (mm for X/Y, mrad for P/R), so
-# scale = 1. Hexapod axes are in the lab frame for every mirror: X lateral,
+# scale = 1. Each nominal is the beamline's aligned readback (Jamie,
+# 2026-12-09), which sim_conf.toml starts the sim hexapods at: the beam
+# follows the design path there, and moves with the offset from it. Hexapod axes are in the lab frame for every mirror: X lateral,
 # Y vertical, Z longitudinal; P (pitch) is the main steering axis. So X is
 # the surface normal of M1 and M3C, Y that of M4C. PLACEHOLDER marks invented numbers.
 
@@ -101,15 +110,16 @@ side = 1
 theta_mrad = 26.18          # 1.5 deg grazing, outboard (FMB: +3 deg, as M3C)
 length_mm = 200.0           # active area (substrate 250 x 70)
 width_mm = 60.0             # three stripes: C, Au, Ni
-pitch       = { pv = "XF:07IDA-OP{Mir:M1-Ax:P}Mtr_MON", units = "mrad" }
-translation = { pv = "XF:07IDA-OP{Mir:M1-Ax:X}Mtr_MON", units = "mm" }   # surface normal
-roll        = { pv = "XF:07IDA-OP{Mir:M1-Ax:R}Mtr_MON", units = "mrad" }
+pitch       = { pv = "XF:07IDA-OP{Mir:M1-Ax:P}Mtr_MON", units = "mrad", nominal = 0.0 }
+translation = { pv = "XF:07IDA-OP{Mir:M1-Ax:X}Mtr_MON", units = "mm", nominal = 1.0 }   # surface normal
+roll        = { pv = "XF:07IDA-OP{Mir:M1-Ax:R}Mtr_MON", units = "mrad", nominal = 0.5 }
+misalign_cap = { pitch = 0.5, translation = 0.5 }   # typical corrections: a few tenths (Jamie)
 
 [[element]]
 name = "fs1"                # FS1 white-beam stop / mask frame (fs1_cam)
 node = "fs1"
 type = "aperture"
-s = 29.0                    # PLACEHOLDER: white-beam diagnostic module after M1
+s = 27.893                  # z 29.142 (white beam stop)
 shape = "rect"
 half_x_mm = 10.0            # PLACEHOLDER
 half_y_mm = 10.0            # PLACEHOLDER
@@ -129,7 +139,7 @@ outboard = { pv = "XF:07IDA-OP{Slt:01-Ax:O}Mtr.RBV", default = 5.0 }
 name = "fs6"                # FS6 screen in the FOE, seen by fs6_cam
 node = "fs6"
 type = "screen"
-s = 33.0                    # PLACEHOLDER: between M1 and the PGM
+s = 34.690                  # z 35.930 (M-branch cooled screen frame)
 extent_mm = [-10.0, 10.0, -10.0, 10.0]   # PLACEHOLDER
 blur_mm = 0.05
 inserted = { pv = "XF:07IDA1-BI{FS:06-Ax:Y}Mtr.RBV", between = [-11.0, -9.0] }
@@ -155,9 +165,10 @@ length_mm = 270.0           # active area (substrate 310 x 60); footprint 273 x 
 width_mm = 45.0             # three stripes: C, Au, Ni
 focal_x_m = 5.607           # source on slit C
 focal_y_m = 5.607           # stands in for the PGM grating's vertical focus on slit C
-pitch       = { pv = "XF:07ID1-OP{Mir:M3ABC-Ax:P}Mtr_MON", units = "mrad" }
-translation = { pv = "XF:07ID1-OP{Mir:M3ABC-Ax:X}Mtr_MON", units = "mm" }   # surface normal
-roll        = { pv = "XF:07ID1-OP{Mir:M3ABC-Ax:R}Mtr_MON", units = "mrad" }
+pitch       = { pv = "XF:07ID1-OP{Mir:M3ABC-Ax:P}Mtr_MON", units = "mrad", nominal = 0.0 }
+translation = { pv = "XF:07ID1-OP{Mir:M3ABC-Ax:X}Mtr_MON", units = "mm", nominal = 24.0 }   # surface normal
+roll        = { pv = "XF:07ID1-OP{Mir:M3ABC-Ax:R}Mtr_MON", units = "mrad", nominal = 7.921 }
+misalign_cap = { pitch = 0.5, translation = 0.5 }   # typical corrections: a few tenths (Jamie)
 
 [[element]]
 name = "slit_c"             # vertical gap, centred on the nominal beam
@@ -179,9 +190,10 @@ length_mm = 230.0           # active area (substrate 270 x 35); footprint 225 x 
 width_mm = 15.0             # Au
 focal_x_m = 3.40            # EMPIRICAL: matches the measured 0.5 mm spot; design 3.172
 focal_y_m = 3.40
-pitch       = { pv = "XF:07ID2-OP{Mir:M4CD-Ax:P}Mtr_MON", units = "mrad" }
-translation = { pv = "XF:07ID2-OP{Mir:M4CD-Ax:Y}Mtr_MON", units = "mm" }   # surface normal
-roll        = { pv = "XF:07ID2-OP{Mir:M4CD-Ax:R}Mtr_MON", units = "mrad" }
+pitch       = { pv = "XF:07ID2-OP{Mir:M4CD-Ax:P}Mtr_MON", units = "mrad", nominal = 2.504 }
+translation = { pv = "XF:07ID2-OP{Mir:M4CD-Ax:Y}Mtr_MON", units = "mm", nominal = 0.0 }   # surface normal
+roll        = { pv = "XF:07ID2-OP{Mir:M4CD-Ax:R}Mtr_MON", units = "mrad", nominal = -1.2 }
+misalign_cap = { pitch = 0.5, translation = 0.5 }   # typical corrections: a few tenths (Jamie)
 
 [[element]]
 name = "multimesh"          # I0Up reference ladder, right after M4C
@@ -202,7 +214,7 @@ inserted = { pv = "XF:07ID2-BI{Diag:07-Ax:Y}Mtr.RBV", between = [-11.0, -9.0] }
 name = "dm8_screen"         # FS14 in DM8 (camera BPM:14)
 node = "dm8"
 type = "screen"
-s = 60.0                    # PLACEHOLDER: between the old M5C (s 59.0) and the chamber; unmoved
+s = 59.064                  # 1.94 m before the sample (Jamie)
 extent_mm = [-10.0, 10.0, -10.0, 10.0]   # PLACEHOLDER
 blur_mm = 0.05
 inserted = { pv = "XF:07ID2-BI{Diag:08-Ax:Y}Mtr.RBV", between = [29.0, 31.0] }

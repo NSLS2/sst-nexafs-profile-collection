@@ -102,11 +102,12 @@ def test_sim_diagnostics_start_out_of_the_beam():
 
 
 def test_sim_beam_passes_the_fe_and_foe_slits():
-    """nbs-sim's quad slits would start closed, so the FOE slits are left out
-    of the sim, and every slit blade the optics trace reads without a live
-    PV sits open (top/outboard above 0, bottom/inboard below)."""
+    """The sim's FOE slits start open (sim_conf positions), and every slit
+    blade the optics trace reads without a live PV sits open (top/outboard
+    above 0, bottom/inboard below)."""
     assert "slits_foe" in _toml("devices.toml")
-    assert "slits_foe" in _toml("devices_sim.toml")["_remove"]
+    assert "slits_foe" not in _toml("devices_sim.toml").get("_remove", [])
+    start = _toml("sim_conf.toml")["devices"]["slits_foe"]["positions"]
     elements = {e["name"]: e for e in _toml("beam_optics.sim.toml")["element"]}
     for name in ("fe_slits", "foe_slits"):
         el = elements[name]
@@ -114,3 +115,29 @@ def test_sim_beam_passes_the_fe_and_foe_slits():
             spec = el[blade]
             open_at = spec["default"] if isinstance(spec, dict) else spec
             assert sign * open_at > 0, (name, blade)
+            if name == "foe_slits":
+                assert sign * start[blade] > 0, blade
+
+
+AXIS = {"P": "pitch", "X": "x", "Y": "y", "R": "roll"}
+
+
+def test_sim_mirrors_start_at_the_optics_nominal():
+    """sim_conf starts each hexapod at the aligned readbacks, and the optics
+    layout takes the same values as nominal, so the sim beam starts on the
+    design path."""
+    devices = _toml("devices.toml")
+    by_prefix = {d["prefix"]: k for k, d in devices.items()
+                 if isinstance(d, dict) and d.get("_target", "").endswith("FMBHexapodMirror")}
+    sim = _toml("sim_conf.toml")["devices"]
+    checked = 0
+    for el in _toml("beam_optics.sim.toml")["element"]:
+        if el["type"] != "mirror":
+            continue
+        for key in ("pitch", "translation", "roll"):
+            pv = el[key]["pv"]
+            prefix, axis = pv.split("-Ax:")
+            positions = sim[by_prefix[prefix]]["positions"]
+            assert positions[AXIS[axis.split("}")[0]]] == el[key]["nominal"], pv
+            checked += 1
+    assert checked == 9

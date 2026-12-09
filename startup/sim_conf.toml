@@ -15,6 +15,7 @@
 "EnergySoftFactory" = "nbs_sim.devices.energy.SST1Energy"
 "QuadSlits" = "nbs_sim.devices.slits.QuadSlits"
 "QuadSlitsLimitFactory" = "nbs_sim.devices.slits.QuadSlitsLimitFactory"
+"FMBOQuadSlits" = "nbs_sim.devices.slits.FMBOQuadSlits"
 "SRSADCFactory" = "nbs_sim.devices.srs570.SRSADCFactory"
 "FMBHexapodMirror" = "nbs_sim.devices.mirrors.FMBHexapodMirror"
 "EpicsSignalRO" = "nbs_sim.devices.signals.ConstantSignal"
@@ -30,12 +31,25 @@ en = { _role = "energy", _load_order=1 }
 beamselection = {_target = "nbs_sim.devices.signals.ModeControl"}
 beamon = {_target = "nbs_sim.devices.signals.ConstantSignal", value = 1}
 softbeamenable = {_target = "nbs_sim.devices.signals.EndstationControl", value = "NEXAFS"}
-Exit_Slit = { _target = "nbs_sim.devices.slits.Slit", trans_min = 0, trans_max = 0.1, user_limits=[0, 0.5]}
+# Slit C gap is in mm here, so nbs-sim's ExitSlit (written for um) gets its
+# constants per mm: dE = hypot(2.0 eV/mm * gap * (E/285)^2, 0.02 eV), Jamie's
+# resolution estimate. Starts at 50 um.
+Exit_Slit = { _target = "nbs_sim.devices.slits.ExitSlit", dispersion = 2.0, ref_energy = 285.0, floor = 0.02, saturation_gap = 0.1, precision = 3, user_limits = [0, 0.5], value = 0.05 }
 i0 = { kind = "i0" }
 i1 = { kind = "i1" }
 ref = { kind = "ref" }
 m4d = { kind = "i0" }
-m4c = { kind = "i0" }# Diagnostics start out of the beam (beam_map.toml blocks on them otherwise).
+m4c = { kind = "i0" }
+# Diagnostics start out of the beam (beam_map.toml blocks on them otherwise).
 dm7 = { value = 70, user_limits = [-20, 80] }      # FS13 in at -10, clear at 70
 dm8 = { value = 150, user_limits = [0, 160] }      # FS14 in at 30, clear at 150
 fs6_y = { value = -1.5, user_limits = [-12, 2] }   # FS6 in at -10, out at -1.5
+
+# Mirrors start at the beamline's aligned positions (Jamie, 2026-12-09; mm
+# and mrad), which beam_optics.sim.toml takes as nominal. Y on M1/M3 and X on
+# M4 pick the stripe (Au) or M4C over M4D; the optics don't model that.
+mir1 = { positions = { x = 1.0, y = -18.0, z = 0.0, pitch = 0.0, roll = 0.5, yaw = 0.0 } }
+mir3 = { positions = { x = 24.0, y = 18.0, z = 0.0, pitch = 0.0, roll = 7.921, yaw = 0.0 } }
+mir4 = { positions = { x = 27.4, y = 0.0, z = 0.0, pitch = 2.504, roll = -1.2, yaw = 0.0 } }
+# FOE slits start open (PLACEHOLDER blade positions; edges about the axis).
+slits_foe = { positions = { top = 5.0, bottom = -5.0, inboard = -5.0, outboard = 5.0 }, user_limits = [-15, 15] }

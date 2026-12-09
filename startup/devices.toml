@@ -247,6 +247,17 @@ camera_name = "fs13_cam-1"
 date_template = "%Y/%m"
 read_attrs = ['tiff','stats5']
 
+[dm8_cam]
+## FS14 screen in DM8 (as in the RSoXS profile, where it is commented out).
+_node = "dm8"
+_target = "sst_base.cameras.StandardProsilicawstatsFactory"
+_group = "cameras"
+prefix = "XF:07ID-BI{BPM:14}"
+name = "dm8_cam"
+camera_name = "fs14_cam-1"
+date_template = "%Y/%m"
+read_attrs = ['tiff','stats5']
+
 [dm8]
 _node = "dm8"
 _target = "sst_base.motors.PrettyMotor"

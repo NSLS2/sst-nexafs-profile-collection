@@ -44,7 +44,7 @@ pv = "SR-OPS{}Mode-Sts"
 desc = "NSLS-II operating mode"
 
 [status.endstation_select]
-# CHECK: which value means NEXAFS, and whether another selection should block.
+# Status and interlocking only: it moves no components (Jamie).
 pv = "XF:07ID1-CT{Bl-Ctrl}Endstn-Sel"
 desc = "SST-1 endstation selection"
 
@@ -74,7 +74,7 @@ desc = "M1 plane mirror (z = 28.58 m). Deflects the beam 3 degrees horizontally;
 
 [nodes.fs1]
 upstream = "m1"
-desc = "FS1 white-beam stop / mask in the white-beam diagnostic module after M1 (camera fs1_cam, BPM:1). A fixed rectangular frame that both SST beams pass through; it fluoresces, so the camera sees the beam's edge on it."
+desc = "FS1 white-beam stop / mask in the white-beam diagnostic module after M1 (z = 29.14 m; camera fs1_cam, BPM:1). A fixed rectangular frame that both SST beams pass through; it fluoresces, so the camera sees the beam's edge on it."
 
 [nodes.foe_slits]
 upstream = "fs1"
@@ -82,7 +82,7 @@ desc = "FOE (pink-beam) slits Slt:01, four blades (slits_foe). They define the b
 
 [nodes.fs6]
 upstream = "foe_slits"
-desc = "Fluorescent screen FS6 in the FOE (camera fs6_cam). In at -10, out at -1.5; inserted, it stops the beam."
+desc = "Fluorescent screen FS6 in the FOE (z = 35.93 m, the M-branch cooled screen frame; camera fs6_cam), at 45 degrees to the beam. In at -10, out at -1.5; inserted, it stops the beam."
 blocked_when = { pv = "XF:07IDA1-BI{FS:06-Ax:Y}Mtr.RBV", lt = -5 }
 
 [nodes.psh4]
@@ -175,7 +175,7 @@ blocked_when = { pv = "XF:07IDA-PPS{PSh:8}Pos-Sts", ne = 0 }
 
 [nodes.dm8]
 upstream = "psh8"
-desc = "Diagnostic module DM8: screen FS14 (BPM:14) in at 30, clear at 150, and a photodiode. Anywhere below 145 it stops the beam."
+desc = "Diagnostic module DM8, 1.94 m before the sample: screen FS14 (camera dm8_cam, BPM:14) in at 30, clear at 150, and a photodiode. Anywhere below 145 it stops the beam."
 blocked_when = { pv = "XF:07ID2-BI{Diag:08-Ax:Y}Mtr.RBV", lt = 145 }
 
 [nodes.nexafs]

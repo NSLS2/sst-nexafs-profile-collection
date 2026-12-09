@@ -27,6 +27,8 @@ transmission = { pv = "NBS_OPTICS:m3c:Transmission" }
 
 [nodes.slit_c]
 transmission = { pv = "NBS_OPTICS:slit_c:Transmission" }
+# Energy resolution (FWHM, eV) from the sim ExitSlit (sim_conf.toml)
+bandwidth = { pv = "XF:07ID2-BI{Slt:11-Ax:YGap}MtrResolution" }
 
 [nodes.m4c]
 transmission = { pv = "NBS_OPTICS:m4c:Transmission" }
