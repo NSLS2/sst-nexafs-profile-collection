@@ -48,8 +48,8 @@ fs6_y = { value = -1.5, user_limits = [-12, 2] }   # FS6 in at -10, out at -1.5
 # Mirrors start at the beamline's aligned positions (Jamie, 2026-12-09; mm
 # and mrad), which beam_optics.sim.toml takes as nominal. Y on M1/M3 and X on
 # M4 pick the stripe (Au) or M4C over M4D; the optics don't model that.
-mir1 = { positions = { x = 1.0, y = -18.0, z = 0.0, pitch = 0.0, roll = 0.5, yaw = 0.0 } }
-mir3 = { positions = { x = 24.0, y = 18.0, z = 0.0, pitch = 0.0, roll = 7.921, yaw = 0.0 } }
-mir4 = { positions = { x = 27.4, y = 0.0, z = 0.0, pitch = 2.504, roll = -1.2, yaw = 0.0 } }
+mir1 = { positions = { x = 1.0, y = -18.0, z = 0.0, pitch = 0.5, roll = 0.0, yaw = 0.0 } }
+mir3 = { positions = { x = 24.0, y = 18.0, z = 0.0, pitch = 7.921, roll = 0.0, yaw = 0.0 } }
+mir4 = { positions = { x = 27.4, y = 0.0, z = 0.0, pitch = -1.2, roll = 0.0, yaw = 2.504 } }
 # FOE slits start open (PLACEHOLDER blade positions; edges about the axis).
 slits_foe = { positions = { top = 5.0, bottom = -5.0, inboard = -5.0, outboard = 5.0 }, user_limits = [-15, 15] }

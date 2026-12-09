@@ -119,7 +119,7 @@ def test_sim_beam_passes_the_fe_and_foe_slits():
                 assert sign * start[blade] > 0, blade
 
 
-AXIS = {"P": "pitch", "X": "x", "Y": "y", "R": "roll"}
+AXIS = {"P": "pitch", "X": "x", "Y": "y", "R": "roll", "Yaw": "yaw"}
 
 
 def test_sim_mirrors_start_at_the_optics_nominal():
@@ -141,3 +141,17 @@ def test_sim_mirrors_start_at_the_optics_nominal():
             assert positions[AXIS[axis.split("}")[0]]] == el[key]["nominal"], pv
             checked += 1
     assert checked == 9
+
+
+def test_optics_steer_each_mirror_with_its_grazing_angle_axis():
+    """The layout's pitch is the grazing angle: FMB P (about vertical) on the
+    horizontally deflecting M1 and M3C, FMB Yaw (about the lateral axis) on
+    the upward-deflecting M4C; roll is FMB R on all three."""
+    want = {"m1": ("P", "X"), "m3c": ("P", "X"), "m4c": ("Yaw", "Y")}
+    for el in _toml("beam_optics.sim.toml")["element"]:
+        if el["name"] in want:
+            steer, normal = want.pop(el["name"])
+            assert el["pitch"]["pv"].endswith(f"-Ax:{steer}}}Mtr_MON"), el["name"]
+            assert el["translation"]["pv"].endswith(f"-Ax:{normal}}}Mtr_MON"), el["name"]
+            assert el["roll"]["pv"].endswith("-Ax:R}Mtr_MON"), el["name"]
+    assert not want

@@ -62,12 +62,16 @@
 # Positions of screens and masks: BNL drawing PD-SST-RAYT-0001 rev G (2019),
 # z from the straight centre, converted to s along the M1-PGM leg.
 #
-# Mirror readbacks are the sim FMB hexapods' (mm for X/Y, mrad for P/R), so
+# Mirror readbacks are the sim FMB hexapods' (mm for X/Y, mrad for P/R/Yaw), so
 # scale = 1. Each nominal is the beamline's aligned readback (Jamie,
-# 2026-12-09), which sim_conf.toml starts the sim hexapods at: the beam
-# follows the design path there, and moves with the offset from it. Hexapod axes are in the lab frame for every mirror: X lateral,
-# Y vertical, Z longitudinal; P (pitch) is the main steering axis. So X is
-# the surface normal of M1 and M3C, Y that of M4C. PLACEHOLDER marks invented numbers.
+# 2026-12-09; matched to the FMB axes with the 2025 UCAL baselines), which sim_conf.toml starts the sim hexapods at: the beam
+# follows the design path there, and moves with the offset from it. FMB hexapod
+# axes are in the lab frame for every mirror: X lateral, Y vertical, Z along the
+# beam; P rotates about vertical, Yaw about the lateral axis, R about the beam.
+# So the layout's pitch (grazing angle) is FMB P on M1 and M3C (horizontal
+# deflection) and FMB Yaw on M4C (deflects up); X is the surface normal of M1
+# and M3C, Y that of M4C. Checked against the 2025 RSoXS M1 sweeps (P steers
+# the beam sideways on FS6, R up and down, Yaw nothing) and UCAL baselines. PLACEHOLDER marks invented numbers.
 
 [optics]
 version = 1
@@ -110,9 +114,9 @@ side = 1
 theta_mrad = 26.18          # 1.5 deg grazing, outboard (FMB: +3 deg, as M3C)
 length_mm = 200.0           # active area (substrate 250 x 70)
 width_mm = 60.0             # three stripes: C, Au, Ni
-pitch       = { pv = "XF:07IDA-OP{Mir:M1-Ax:P}Mtr_MON", units = "mrad", nominal = 0.0 }
+pitch       = { pv = "XF:07IDA-OP{Mir:M1-Ax:P}Mtr_MON", units = "mrad", nominal = 0.5 }   # FMB P: grazing angle (rotation about vertical)
 translation = { pv = "XF:07IDA-OP{Mir:M1-Ax:X}Mtr_MON", units = "mm", nominal = 1.0 }   # surface normal
-roll        = { pv = "XF:07IDA-OP{Mir:M1-Ax:R}Mtr_MON", units = "mrad", nominal = 0.5 }
+roll        = { pv = "XF:07IDA-OP{Mir:M1-Ax:R}Mtr_MON", units = "mrad", nominal = 0.0 }   # FMB R: about the beam axis
 misalign_cap = { pitch = 0.5, translation = 0.5 }   # typical corrections: a few tenths (Jamie)
 
 [[element]]
@@ -165,9 +169,9 @@ length_mm = 270.0           # active area (substrate 310 x 60); footprint 273 x 
 width_mm = 45.0             # three stripes: C, Au, Ni
 focal_x_m = 5.607           # source on slit C
 focal_y_m = 5.607           # stands in for the PGM grating's vertical focus on slit C
-pitch       = { pv = "XF:07ID1-OP{Mir:M3ABC-Ax:P}Mtr_MON", units = "mrad", nominal = 0.0 }
+pitch       = { pv = "XF:07ID1-OP{Mir:M3ABC-Ax:P}Mtr_MON", units = "mrad", nominal = 7.921 }   # FMB P: grazing angle
 translation = { pv = "XF:07ID1-OP{Mir:M3ABC-Ax:X}Mtr_MON", units = "mm", nominal = 24.0 }   # surface normal
-roll        = { pv = "XF:07ID1-OP{Mir:M3ABC-Ax:R}Mtr_MON", units = "mrad", nominal = 7.921 }
+roll        = { pv = "XF:07ID1-OP{Mir:M3ABC-Ax:R}Mtr_MON", units = "mrad", nominal = 0.0 }
 misalign_cap = { pitch = 0.5, translation = 0.5 }   # typical corrections: a few tenths (Jamie)
 
 [[element]]
@@ -190,9 +194,12 @@ length_mm = 230.0           # active area (substrate 270 x 35); footprint 225 x 
 width_mm = 15.0             # Au
 focal_x_m = 3.40            # EMPIRICAL: matches the measured 0.5 mm spot; design 3.172
 focal_y_m = 3.40
-pitch       = { pv = "XF:07ID2-OP{Mir:M4CD-Ax:P}Mtr_MON", units = "mrad", nominal = 2.504 }
+# M4C deflects up, so its grazing angle is the rotation about the horizontal
+# transverse axis: FMB Yaw. FMB P (-1.2) turns it about its surface normal,
+# which the layout does not model.
+pitch       = { pv = "XF:07ID2-OP{Mir:M4CD-Ax:Yaw}Mtr_MON", units = "mrad", nominal = 2.504 }
 translation = { pv = "XF:07ID2-OP{Mir:M4CD-Ax:Y}Mtr_MON", units = "mm", nominal = 0.0 }   # surface normal
-roll        = { pv = "XF:07ID2-OP{Mir:M4CD-Ax:R}Mtr_MON", units = "mrad", nominal = -1.2 }
+roll        = { pv = "XF:07ID2-OP{Mir:M4CD-Ax:R}Mtr_MON", units = "mrad", nominal = 0.0 }
 misalign_cap = { pitch = 0.5, translation = 0.5 }   # typical corrections: a few tenths (Jamie)
 
 [[element]]
