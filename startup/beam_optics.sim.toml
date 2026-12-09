@@ -18,14 +18,21 @@
 #   NEXAFS    62.116   61.002
 #   (uNEXAFS imaging, the M4C focus without M5C: 65.093 m, s = 64.001)
 #
-# Focusing (the figures are FMB's; the conjugates are inferred):
-# - M3C focuses the source on slit C horizontally (1/f = 1/40.830 +
-#   1/6.500). The PGM grating focuses it on slit C vertically; the engine has
-#   no grating, so M3C's focal_y stands in for it.
-# - M4C refocuses slit C, in both planes, at the uNEXAFS imaging position
-#   11.672 m downstream (1/f = 1/5.000 + 1/11.672). M5C is plane, so with it
-#   in the beam the focus is still 11.672 m from M4C: 3.0 m past the NEXAFS
-#   sample, which therefore sees a converging, not fully focused, beam.
+# Mirrors, source and gratings: NIST SST final design report (FDR, 2017),
+# sections 2.1 and 2.4 (tables 2.1, 2.9, 2.12, 2.15, 2.17). Mirror
+# length_mm x width_mm are the active areas. The FDR's ellipse "major/minor
+# axis" values are semi-axes; decoded (b^2 = r1 r2 sin^2 theta) they give:
+# - M3C: source 40.83 m, image 6.50 m, i.e. the source on slit C
+#   horizontally (1/f = 1/40.830 + 1/6.500), as FMB places them. The PGM
+#   grating focuses it on slit C vertically; the engine has no grating, so
+#   M3C's focal_y stands in for it.
+# - M4C (ellipsoid): slit C 5.00 m upstream, image 8.67 m downstream, i.e.
+#   at the NEXAFS/XPS sample (s = 61.0) by design (FDR table 2.3: 32 x 44 um
+#   FWHM there). The beamline staff say the focus is at uNEXAFS imaging
+#   instead, so this layout follows them: M4C refocuses slit C, in both
+#   planes, 11.672 m downstream (1/f = 1/5.000 + 1/11.672), which with plane
+#   M5C is 3.0 m past the NEXAFS sample. OPEN: which is right (the
+#   questions document); for the design focus set focal_x/y_m = 3.171.
 #
 # Slit C and dispersion: the engine traces no dispersion, so a real source
 # would image on slit C as a ~1 um line and any gap would pass everything.
@@ -54,11 +61,13 @@ profile_bins = [64, 64]
 [source]
 node = "epu60"
 s = 0.0
-undulator_length_m = 2.0            # PLACEHOLDER: EPU60 magnetic length
+undulator_length_m = 0.84           # EPU60: 14 periods of 60 mm (FDR table 2.1)
 energy = { pv = "XF:07ID1-OP{Mono:PGM1-Ax::ENERGY_MON", units = "eV", default = 500 }
-# x: NSLS-II high-beta straight electron beam (PLACEHOLDER: check 7-ID's
-# beta functions). y: inflated to stand in for the PGM dispersion at slit C.
-sigma_e = { x_mm = 0.134, xp_mrad = 0.0067, y_mm = 0.157, yp_mrad = 0.0015 }
+# 7-ID is a low-beta straight; the EPU60 centre is 1.25 m downstream of the
+# waist (FDR 2.1). x: NSLS-II low-beta lattice (beta_x 1.84 m, emittance
+# 0.9 nm; to confirm) carried to 1.25 m. y: would be 4.5 um / 2.6 urad, but
+# is inflated to stand in for the PGM dispersion at slit C.
+sigma_e = { x_mm = 0.049, xp_mrad = 0.022, y_mm = 0.157, yp_mrad = 0.0026 }
 
 [[element]]
 name = "m1"
@@ -67,9 +76,9 @@ type = "mirror"
 s = 27.330
 plane = "x"                 # deflects horizontally by 3 deg (2 theta)
 side = 1
-theta_mrad = 26.18
-length_mm = 500.0           # PLACEHOLDER
-width_mm = 40.0             # PLACEHOLDER
+theta_mrad = 26.18          # 1.5 deg grazing, outboard (FMB: +3 deg, as M3C)
+length_mm = 200.0           # active area (substrate 250 x 70)
+width_mm = 60.0             # three stripes: C, Au, Ni
 pitch       = { pv = "XF:07IDA-OP{Mir:M1-Ax:P}Mtr_MON", units = "mrad" }
 translation = { pv = "XF:07IDA-OP{Mir:M1-Ax:X}Mtr_MON", units = "mm" }   # surface normal
 roll        = { pv = "XF:07IDA-OP{Mir:M1-Ax:R}Mtr_MON", units = "mrad" }
@@ -89,7 +98,7 @@ node = "pgm"
 type = "aperture"
 s = 38.845
 shape = "rect"
-half_x_mm = 10.0            # PLACEHOLDER
+half_x_mm = 10.0            # PLACEHOLDER: M2 and grating widths not in the FDR
 half_y_mm = 10.0            # PLACEHOLDER
 
 [[element]]
@@ -100,8 +109,8 @@ s = 40.830
 plane = "x"                 # deflects horizontally by 3 deg, the same way as M1
 side = 1
 theta_mrad = 26.18
-length_mm = 300.0           # PLACEHOLDER
-width_mm = 30.0             # PLACEHOLDER
+length_mm = 270.0           # active area (substrate 310 x 60); footprint 273 x 8
+width_mm = 45.0             # three stripes: C, Au, Ni
 focal_x_m = 5.607           # source on slit C
 focal_y_m = 5.607           # stands in for the PGM grating's vertical focus on slit C
 pitch       = { pv = "XF:07ID1-OP{Mir:M3ABC-Ax:P}Mtr_MON", units = "mrad" }
@@ -124,8 +133,8 @@ s = 52.330
 plane = "y"                 # deflects up by 3 deg
 side = 1
 theta_mrad = 26.18
-length_mm = 300.0           # PLACEHOLDER
-width_mm = 30.0             # PLACEHOLDER
+length_mm = 230.0           # active area (substrate 270 x 35); footprint 225 x 5.5
+width_mm = 15.0             # Au
 focal_x_m = 3.500           # slit C on the uNEXAFS imaging position
 focal_y_m = 3.500
 pitch       = { pv = "XF:07ID2-OP{Mir:M4CD-Ax:P}Mtr_MON", units = "mrad" }
@@ -154,9 +163,9 @@ type = "mirror"
 s = 58.997
 plane = "y"                 # deflects down by 2 deg
 side = -1
-theta_mrad = 17.45
-length_mm = 300.0           # PLACEHOLDER
-width_mm = 30.0             # PLACEHOLDER
+theta_mrad = 17.45          # 1.0 deg grazing
+length_mm = 100.0           # active area (substrate 120 x 35); footprint 78 x 1.3
+width_mm = 15.0             # Au
 pitch       = { pv = "XF:07ID2-OP{Mir:M5C-Ax:P}Mtr_MON", units = "mrad" }
 translation = { pv = "XF:07ID2-OP{Mir:M5C-Ax:Y}Mtr_MON", units = "mm" }   # surface normal
 roll        = { pv = "XF:07ID2-OP{Mir:M5C-Ax:R}Mtr_MON", units = "mrad" }

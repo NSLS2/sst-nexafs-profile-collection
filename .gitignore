@@ -87,3 +87,4 @@ target/
 history.sqlite
 # Reference documents kept beside the startup files, not in git
 startup/appendix_b.pdf
+startup/SST_fdr.pdf
