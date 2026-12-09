@@ -136,7 +136,7 @@ blocked_when = { pv = "XF:07IDA-PPS{PSh:7}Pos-Sts", ne = 0 }
 
 [nodes.m4c]
 upstream = "psh7"
-desc = "M4C ellipsoidal mirror in the M4CD chamber (z = 53.5 m). Deflects the beam 3 degrees up and refocuses slit C on the NEXAFS sample, 8.67 m downstream; its pitch steers the beam up and down."
+desc = "M4C ellipsoidal mirror in the M4CD chamber (z = 53.5 m). Deflects the beam 3 degrees up and refocuses slit C, by design on the NEXAFS sample 8.67 m downstream; its pitch steers the beam up and down."
 
 [nodes.multimesh]
 upstream = "m4c"
@@ -163,4 +163,4 @@ blocked_when = { pv = "XF:07ID2-BI{Diag:08-Ax:Y}Mtr.RBV", lt = 145 }
 
 [nodes.nexafs]
 upstream = "dm8"
-desc = "NEXAFS/XPS chamber with the sample manipulator, at the M4C focus. Design spot 32 x 44 um FWHM; measured never better than about 0.5 x 0.5 mm."
+desc = "NEXAFS/XPS chamber (z = 62.12 m) with the sample manipulator, redesigned since M5C's removal to hold the sample in the beam straight from M4C, at the design M4C focus. Design spot 32 x 44 um FWHM; measured never better than about 0.5 x 0.5 mm."

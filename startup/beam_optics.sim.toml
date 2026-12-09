@@ -14,11 +14,12 @@
 #   M3C       42.062   40.830    3 deg horizontal         tangential ellipse
 #   slit C    48.527   47.330
 #   M4C       53.500   52.330    3 deg up                 ellipsoid
-#   NEXAFS              61.002   (the M4C focus)
+#   NEXAFS    62.116   61.004
 #
-# M5C (FMB: z = 60.122, 2 deg down onto NEXAFS/XPS) has since been removed
-# (Jamie, 2026-12). The NEXAFS sample is taken to stay at the M4C focus,
-# 8.672 m along the beam from M4C; its lab z and height are not modelled.
+# M5C (FMB: z = 60.122, 2 deg down onto NEXAFS/XPS) has been removed (Jamie,
+# 2026-12). The chamber stays at z = 62.116, redesigned to hold the sample
+# where the undeflected beam from M4C arrives: 8.674 m from M4C (the path
+# via M5C was 8.672 m), about 0.45 m above M4C. DM8 has not moved.
 #
 # Mirrors, source and gratings: NIST SST final design report (FDR, 2017),
 # sections 2.1 and 2.4 (tables 2.1, 2.9, 2.12, 2.15, 2.17). Mirror
@@ -28,12 +29,15 @@
 #   horizontally (1/f = 1/40.830 + 1/6.500), as FMB places them. The PGM
 #   grating focuses it on slit C vertically; the engine has no grating, so
 #   M3C's focal_y stands in for it.
-# - M4C (ellipsoid): images slit C (5.00 m upstream) on the NEXAFS sample
-#   (8.672 m downstream), in both planes: 1/f = 1/5.000 + 1/8.672. The staff
-#   confirm the focus is at NEXAFS. The design spot is 32 x 44 um FWHM (FDR
-#   table 2.3), and this ideal model gives tens of um, but the measured spot
-#   has never been better than ~0.5 x 0.5 mm, for reasons not known. The
-#   model does not reproduce that (see the questions document).
+# - M4C (ellipsoid): by design images slit C (5.00 m upstream) on the
+#   NEXAFS sample (8.67 m downstream), in both planes: 1/f = 1/5.000 +
+#   1/8.672, f = 3.172, a 32 x 44 um FWHM spot (FDR table 2.3). Measured
+#   (phosphor and a knife-edge scan with the manipulator), the spot has
+#   never been better than ~0.5 x 0.5 mm, cause unknown. The same size in
+#   both planes points at M4C or beyond (M3C sets only the horizontal focus,
+#   the grating only the vertical). To match the real beam, focal_x/y_m are
+#   set to 3.40, which puts the focus ~1.95 m past the sample and gives
+#   0.52 x 0.48 mm FWHM there; for the design beam set 3.172.
 #
 # Slit C and dispersion: the engine traces no dispersion, so a real source
 # would image on slit C as a ~1 um line and any gap would pass everything.
@@ -136,8 +140,8 @@ side = 1
 theta_mrad = 26.18
 length_mm = 230.0           # active area (substrate 270 x 35); footprint 225 x 5.5
 width_mm = 15.0             # Au
-focal_x_m = 3.172           # slit C on the NEXAFS sample
-focal_y_m = 3.172
+focal_x_m = 3.40            # EMPIRICAL: matches the measured 0.5 mm spot; design 3.172
+focal_y_m = 3.40
 pitch       = { pv = "XF:07ID2-OP{Mir:M4CD-Ax:P}Mtr_MON", units = "mrad" }
 translation = { pv = "XF:07ID2-OP{Mir:M4CD-Ax:Y}Mtr_MON", units = "mm" }   # surface normal
 roll        = { pv = "XF:07ID2-OP{Mir:M4CD-Ax:R}Mtr_MON", units = "mrad" }
@@ -161,7 +165,7 @@ inserted = { pv = "XF:07ID2-BI{Diag:07-Ax:Y}Mtr.RBV", between = [-11.0, -9.0] }
 name = "dm8_screen"         # FS14 in DM8 (camera BPM:14)
 node = "dm8"
 type = "screen"
-s = 60.0                    # PLACEHOLDER: ~1 m before the chamber
+s = 60.0                    # PLACEHOLDER: between the old M5C (s 59.0) and the chamber; unmoved
 extent_mm = [-10.0, 10.0, -10.0, 10.0]   # PLACEHOLDER
 blur_mm = 0.05
 inserted = { pv = "XF:07ID2-BI{Diag:08-Ax:Y}Mtr.RBV", between = [29.0, 31.0] }
@@ -170,5 +174,5 @@ inserted = { pv = "XF:07ID2-BI{Diag:08-Ax:Y}Mtr.RBV", between = [29.0, 31.0] }
 name = "sample"
 node = "nexafs"
 type = "marker"
-s = 61.002
+s = 61.004
 rays = true                 # NBS_OPTICS:sample:Rays, for the sim manipulator
