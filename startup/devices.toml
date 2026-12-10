@@ -447,7 +447,10 @@ name = "manip"
 [sample_cam]
 _node = "nexafs"
 _target = "sst_base.cameras.StandardProsilicawstatsFactory" 
-_group = ["staged_baseline"] ## TODO: Does this need another group?
+_group = "cameras"
+# Recorded at the start of each run (nbs-bl StagedBaseline); "staged_baseline"
+# is a reserved group name in nbs-bl.
+_staged_baseline = true
 prefix = "XF:07ID-BI{BPM:20}"
 name = "nexafs_sample_cam"
 camera_name = "nexafs_cam-1"
