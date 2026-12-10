@@ -31,10 +31,18 @@ en = { _role = "energy", _load_order=1 }
 beamselection = {_target = "nbs_sim.devices.signals.ModeControl"}
 beamon = {_target = "nbs_sim.devices.signals.ConstantSignal", value = 1}
 softbeamenable = {_target = "nbs_sim.devices.signals.EndstationControl", value = "NEXAFS"}
-# Slit C gap is in mm here, so nbs-sim's ExitSlit (written for um) gets its
-# constants per mm: dE = hypot(2.0 eV/mm * gap * (E/285)^2, 0.02 eV), Jamie's
-# resolution estimate. Starts at 50 um.
-Exit_Slit = { _target = "nbs_sim.devices.slits.ExitSlit", dispersion = 2.0, ref_energy = 285.0, floor = 0.02, saturation_gap = 0.1, precision = 3, user_limits = [0, 0.5], value = 0.05 }
+# Slit C (Exit_Slit, eslit) as at the beamline: the motor reads -2 x gap
+# (eslit -0.05 = 0.025 mm gap; Jamie), lengths in mm. Resolution FWHM at
+# energy E follows the selected grating:
+#   dE = dispersion[grating] * hypot(gap, image) * (E / 291.6 eV)^2
+# fitted to the 2025 UCAL HOPG sigma* exciton (Voigt, natural width 0.25 eV;
+# rsoxs-data-analysis README section 4): 1200 l/mm 0.31 eV at 0.015 mm and
+# 0.35 eV at 0.025 mm; 250 l/mm 0.53-0.54 eV at 0.010 mm. image (the source
+# image at slit C) is shared; the 250's dispersion rests on one point, so its
+# gap dependence is a guess until a slit C series on the 250 exists. An
+# unknown grating falls back to dispersion/floor (the 1200's at small gaps).
+# Transmission rises linearly to 0.1 mm gap. Starts at 0.025 mm (eslit -0.05).
+Exit_Slit = { _target = "nbs_sim.devices.slits.ExitSlit", gap_scale = -0.5, ref_energy = 291.6, image = 0.035, gratings = { "1200l/mm" = { dispersion = 8.1 }, "250l/mm" = { dispersion = 14.7 } }, dispersion = 8.1, floor = 0.28, saturation_gap = 0.1, precision = 3, user_limits = [-6.2, 0], value = -0.05 }
 # Sample bar ground truth (paths relative to this file): true positions,
 # spectra and signal_scale of the samples, from claude-pods (Run 2). The sim
 # startup loads samples/samples.csv as the beamline's sample list, so the two

@@ -180,8 +180,9 @@ name = "slit_c"             # vertical gap, centred on the nominal beam
 node = "slit_c"
 type = "slit"
 s = 47.330
-top    = { pv = "XF:07ID2-BI{Slt:11-Ax:YGap}Mtr.RBV", scale = 0.5 }
-bottom = { pv = "XF:07ID2-BI{Slt:11-Ax:YGap}Mtr.RBV", scale = 0.5, sign = -1 }
+# The motor reads -2 x gap (sim_conf.toml Exit_Slit): blades at +-gap/2
+top    = { pv = "XF:07ID2-BI{Slt:11-Ax:YGap}Mtr.RBV", scale = -0.25 }
+bottom = { pv = "XF:07ID2-BI{Slt:11-Ax:YGap}Mtr.RBV", scale = -0.25, sign = -1 }
 
 [[element]]
 name = "m4c"
