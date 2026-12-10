@@ -57,7 +57,14 @@ EDGES = {
     "o_xas": ("CrFeCoNi", (110.9, 114.9), 530.3, (518.0, 597.0), "raw"),  # with Cr L
     "fe_xas": ("CrFeCoNi", (110.9, 114.9), 706.8, (695.0, 755.0), "raw"),
     "ni_xas": ("CrFeCoNi", (110.9, 114.9), 852.7, (840.0, 895.0), "ratio"),
+    # HOPG, the C K calibration standard (Jamie): no ladder data, so the HOPG
+    # samples measured on the manipulator (sample "sc" = nexafs_sc / |i0up|),
+    # anchored on the sigma* exciton peak, 291.65 eV. The pi* height depends
+    # on the angle (it varies ~3x between runs); the median is a middle one.
+    "hopg": ("HOPG", None, 291.65, (270.0, 340.0), "sample"),
 }
+# Sources read from samples, not the ladder: name -> (plan, sample_name)
+SAMPLE_SOURCES = {"hopg": ("c_xas", "HOPG")}
 STEP = 0.05  # eV, as nbs-sim-refspectra
 CHANNELS = ["en_energy", "nexafs_ref", "nexafs_i0up", "nexafs_sc", "nexafs_pey", "nexafs_i1", "ucal_i0", "ucal_sc"]
 
@@ -68,12 +75,16 @@ def download(cache: Path, n: int = 25) -> None:
 
     cache.mkdir(parents=True, exist_ok=True)
     raw = from_uri("https://tiled.nsls2.bnl.gov")["ucal"]["raw"]
-    for plan in EDGES:
+    for source in EDGES:
+        plan, sample = SAMPLE_SOURCES.get(source, (source, None))
+        found = raw.search(Key("plan_name") == plan)
+        if sample:
+            found = found.search(Key("sample_name") == sample)
         got = 0
-        for uid, run in raw.search(Key("plan_name") == plan).items_indexer[-1:-250:-1]:
+        for uid, run in found.items_indexer[-1:-250:-1]:
             if got >= n:
                 break
-            path = cache / f"{plan}_{uid[:8]}.npz"
+            path = cache / f"{source}_{uid[:8]}.npz"
             if path.exists():
                 got += 1
                 continue
@@ -88,12 +99,12 @@ def download(cache: Path, n: int = 25) -> None:
             baseline = run["baseline"]
             baseline = baseline["data"] if "data" in baseline else baseline
             start = md["start"]
-            meta = {"uid": uid, "scan_id": start.get("scan_id"), "plan": plan, "time": start.get("time"),
+            meta = {"uid": uid, "scan_id": start.get("scan_id"), "plan": source, "time": start.get("time"),
                     "sample_name": start.get("sample_name"),
                     "baseline": {"i0upmultimesh_x": float(np.asarray(baseline["i0upmultimesh_x"].read())[0])}}
             np.savez_compressed(path, meta=json.dumps(meta), **arrays)
             got += 1
-            print(plan, got, start.get("scan_id"), flush=True)
+            print(source, got, start.get("scan_id"), flush=True)
 
 
 def _smooth(y, n=5):
@@ -101,18 +112,20 @@ def _smooth(y, n=5):
     return np.convolve(np.pad(y, n // 2, mode="edge"), k, mode="valid")
 
 
-def run_curve(path: Path):
-    """``(meta, grid, normalised yield, reason)`` of one cached run; reason is
-    None when the run is usable."""
+def run_curve(path: Path, source: str):
+    """``(meta, grid, normalised yield, reason)`` of one cached run of
+    ``source`` (a key of ``EDGES``); reason is None when the run is usable."""
     d = np.load(path)
     meta = json.loads(str(d["meta"]))
-    mesh, (lo, hi), nominal, (w0, w1), kind = EDGES[meta["plan"]]
-    x = meta["baseline"].get("i0upmultimesh_x")
-    if x is None or not lo <= x <= hi:
-        return meta, None, None, f"ladder at {x}, not on {mesh}"
-    if "nexafs_ref" not in d.files or "nexafs_i0up" not in d.files:
-        return meta, None, None, "no ref or i0"
-    e, ref, i0 = d["en_energy"], d["nexafs_ref"], d["nexafs_i0up"]
+    mesh, ladder, nominal, (w0, w1), kind = EDGES[source]
+    if ladder is not None:
+        x = meta["baseline"].get("i0upmultimesh_x")
+        if x is None or not ladder[0] <= x <= ladder[1]:
+            return meta, None, None, f"ladder at {x}, not on {mesh}"
+    signal = "nexafs_sc" if kind == "sample" else "nexafs_ref"
+    if signal not in d.files or "nexafs_i0up" not in d.files:
+        return meta, None, None, f"no {signal} or i0"
+    e, ref, i0 = d["en_energy"], d[signal], d["nexafs_i0up"]
     order = np.argsort(e)
     e, ref, i0 = e[order], ref[order], i0[order]
     keep = np.concatenate([[True], np.diff(e) > 1e-3])
@@ -123,7 +136,7 @@ def run_curve(path: Path):
     # the C mesh is legitimately ~10x below the post-edge)
     if np.mean(ref < 0.02 * np.max(ref)) > 0.01:
         return meta, None, None, "ref drops to zero (beam lost?)"
-    if kind == "ratio":
+    if kind in ("ratio", "sample"):
         sign = np.sign(np.median(i0))
         i0 = sign * i0
         if sign == 0 or np.min(i0) < 0.3 * np.median(i0):
@@ -132,12 +145,16 @@ def run_curve(path: Path):
     else:
         y = ref
     # find the edge: steepest rise of the smoothed yield near the nominal edge
+    # (for samples: the peak, e.g. the HOPG exciton)
     near = (e > nominal - 8) & (e < nominal + 6)
     if near.sum() < 10:
         return meta, None, None, "scan does not cover the edge"
     ys = _smooth(y)
-    dy = np.gradient(ys, e)
-    edge = e[near][np.argmax(dy[near])]
+    if kind == "sample":
+        near = np.abs(e - nominal) < 2.5
+        edge = e[near][np.argmax(ys[near])]
+    else:
+        edge = e[near][np.argmax(np.gradient(ys, e)[near])]
     meta["kind"] = kind
     shift = nominal - edge
     if abs(shift) > 5:
@@ -147,7 +164,7 @@ def run_curve(path: Path):
         return meta, None, None, f"range {e[0]:.0f}-{e[-1]:.0f} eV short of the window"
     grid = np.arange(w0, w1 + STEP / 2, STEP)
     yg = np.interp(grid, e, y)
-    pre = grid < nominal - 6
+    pre = grid < (w0 + 10 if kind == "sample" else nominal - 6)
     if pre.sum() < 20:
         return meta, None, None, "no pre-edge"
     fit = np.polyfit(grid[pre], yg[pre], 1)
@@ -187,15 +204,19 @@ def _coalign(grid, curves, span=4.0, rounds=3):
     return median, shifts
 
 
-def _anchor(grid, curve, nominal, fwhm=0.35, span=4.0):
-    """Move ``curve`` so its steepest rise, seen at the sim's resolution
-    (``fwhm`` eV, slit C at 1200 l/mm), sits at ``nominal``."""
+def _anchor(grid, curve, nominal, fwhm=0.35, span=4.0, peak=False):
+    """Move ``curve`` so its steepest rise (``peak``: its maximum), seen at
+    the sim's resolution (``fwhm`` eV, slit C at 1200 l/mm), sits at ``nominal``."""
     sigma = fwhm / 2.355
     x = np.arange(-3 * sigma, 3 * sigma + STEP / 2, STEP)
     kernel = np.exp(-0.5 * (x / sigma) ** 2)
     smooth = np.convolve(np.pad(curve, len(x) // 2, mode="edge"), kernel / kernel.sum(), mode="valid")
     near = np.abs(grid - nominal) <= span
-    edge = grid[near][int(np.argmax(np.gradient(smooth, grid)[near]))]
+    if peak:
+        near = np.abs(grid - nominal) <= 1.5
+        edge = grid[near][int(np.argmax(smooth[near]))]
+    else:
+        edge = grid[near][int(np.argmax(np.gradient(smooth, grid)[near]))]
     return _shifted(grid, curve, nominal - edge), float(nominal - edge)
 
 
@@ -205,7 +226,7 @@ def measured_edges(cache: Path):
     for plan in EDGES:
         good, dropped = [], []
         for path in sorted(cache.glob(f"{plan}_*.npz")):
-            meta, grid, norm, reason = run_curve(path)
+            meta, grid, norm, reason = run_curve(path, plan)
             if reason:
                 dropped.append((meta, reason))
             else:
@@ -224,7 +245,7 @@ def measured_edges(cache: Path):
         curve, shifts = _coalign(grid, [n for _, _, n in good])
         for (m, _g, _n), extra in zip(good, shifts):
             m["shift"] = round(m["shift"] + extra, 2)
-        curve, anchor = _anchor(grid, curve, EDGES[plan][2])
+        curve, anchor = _anchor(grid, curve, EDGES[plan][2], peak=EDGES[plan][4] == "sample")
         for m, _g, _n in good:
             m["shift"] = round(m["shift"] + anchor, 2)
         out[plan] = (grid, curve, [m for m, _, _ in good], dropped)
