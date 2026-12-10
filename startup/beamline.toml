@@ -18,7 +18,7 @@ adr = { baseline = true }
 indirect = "i1"
 direct = "sc"
 
-[detectors_sets.default]
+[detector_sets.default]
 primary = ["sc", "tes"]
 normalization = "i0"
 reference = "ref"

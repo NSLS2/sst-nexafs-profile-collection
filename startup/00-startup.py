@@ -44,7 +44,7 @@ if 'tes' in GLOBAL_BEAMLINE.devices:
 # sample list (the sim's ground truth is samples/sim_truth.csv, see
 # sim_conf.toml), and edge-finding thresholds for the alignment detectors,
 # which the real beamline keeps in its Redis. A threshold already in Redis
-# (set_threshold) is kept.
+# (set_threshold) is kept. Detector exposures are set in ucal.sim_startup.
 if GLOBAL_BEAMLINE.settings.get("sim_mode"):
     from os.path import join as _join
 
@@ -68,13 +68,3 @@ if GLOBAL_BEAMLINE.settings.get("sim_mode"):
         _dev = GLOBAL_BEAMLINE.detectors.devices.get(_key)
         if _dev is not None and _dev.name not in _thresholds:
             _thresholds[_dev.name] = _value
-    # The ADC detectors' exposure_time is a soft signal that starts at 0, so
-    # until a scan sets it every read averages nothing (NaN) and edge finding
-    # fails. 1 s, as ucal's scans use.
-    for _dev in GLOBAL_BEAMLINE.detectors.devices.values():
-        _exposure = getattr(_dev, "exposure_time", None)
-        if _exposure is not None and hasattr(_dev, "set_exposure") and not _exposure.get():
-            try:
-                _dev.set_exposure(1.0)
-            except Exception as _e:
-                print(f"Could not set {_dev.name} exposure: {_e}")
