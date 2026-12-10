@@ -23,3 +23,9 @@ NDStdArraysConfigure("Image1", 3, 0, "$(PORT)", 0)
 dbLoadRecords("NDStdArrays.template", "P=$(PREFIX),R=image1:,PORT=Image1,ADDR=0,TIMEOUT=1,NDARRAY_PORT=$(PORT),TYPE=Int16,FTVL=SHORT,NELEMENTS=1048576")
 < $(ADCORE)/iocBoot/commonPlugins.cmd
 iocInit()
+# Create missing directories (up to 8 levels) when a file path is set: the
+# profile's camera classes (sst_base) write under
+# <cycle>/<data_session>/assets/<camera>/%Y/%m/, which at the beamline exist
+# already. Without this, staging fails with "does not exist on IOC".
+dbpf("$(PREFIX)TIFF1:CreateDirectory", "-8")
+dbpf("$(PREFIX)HDF1:CreateDirectory", "-8")

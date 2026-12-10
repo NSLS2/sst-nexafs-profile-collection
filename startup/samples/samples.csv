@@ -1,0 +1,14 @@
+sample_id, sample_name, side, x1, y1, x2, y2, description
+STD1, polystyrene_A, 1, 7.25, 15, 17.25, 25, Polystyrene (supplier A)
+STD2, polystyrene_B, 1, 7.25, 45, 17.25, 55, Polystyrene (supplier B; old stock)
+STD3, pmma, 1, 7.25, 75, 17.25, 85, PMMA
+STD4, calcite, 1, 7.25, 105, 17.25, 115, Calcite filler
+STD5, carbon_black, 1, 7.25, 135, 17.25, 145, Carbon black pigment
+STD6, polyethylene, 1, 7.25, 165, 17.25, 175, Polyethylene
+U1, U1, 2, 7.25, 10, 17.25, 20, Coupon 1
+U2, U2, 2, 7.25, 35, 17.25, 45, Coupon 2
+U3, U3, 2, 7.25, 60, 17.25, 70, Coupon 3
+U4, U4, 2, 7.25, 85, 17.25, 95, Coupon 4
+U5, U5, 2, 7.25, 110, 17.25, 120, Coupon 5
+U6, U6, 2, 7.25, 135, 17.25, 145, Coupon 6
+U7, U7, 2, 7.25, 160, 17.25, 170, Coupon 7

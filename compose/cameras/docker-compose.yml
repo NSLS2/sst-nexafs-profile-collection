@@ -1,4 +1,4 @@
-# Screen cameras (sim only): one stock synApps pvaDriver IOC per camera, on
+# Screen cameras and the sample camera (sim only): one stock synApps pvaDriver IOC per camera, on
 # the real camera prefixes, fed by the camera-bridge pod (see st.cmd and
 # startup/cameras.sim.toml). The profile's real camera class
 # (sst_base StandardProsilicawstatsFactory) waits for these PVs at load, so
@@ -6,7 +6,9 @@
 # cameras connect but never deliver a frame. TIFFs go under the proposals
 # directory (host /tmp/proposals), which the queueserver and Tiled also
 # mount. pvaDriverApp exits at the end of st.cmd unless its stdin stays open,
-# hence the tail -f. (Spelled out per service: podman-compose 1.5 trips on
+# hence the tail -f. cam-sample is the sample camera (sample_cam, BPM:20),
+# showing the bar as the bridge renders it from the manipulator (kind "bar").
+# (Spelled out per service: podman-compose 1.5 trips on
 # YAML merge keys.) Following claude-pods compose/cameras.
 services:
   cam-fs6:
@@ -43,6 +45,21 @@ services:
     environment:
       - "CAM_PREFIX=XF:07ID-BI{BPM:14}"
       - "CAM_PVNAME=NBS_CAM:dm8:Image"
+      - EPICS_CA_MAX_ARRAY_BYTES=10000000
+    volumes:
+      - ${BEAMLINE_PODS_DIR}/compose/cameras:/cameras:ro
+      - /tmp/proposals:/nsls2/data/sst/proposals
+    dns:
+      - 10.89.0.1
+    networks:
+      - bluesky-services_bluesky
+
+  cam-sample:
+    image: docker.io/prjemian/synapps:latest
+    command: ["bash", "-c", "cd /cameras && tail -f /dev/null | /opt/synApps/support/areaDetector-R3-11/pvaDriver/iocs/pvaDriverIOC/bin/linux-x86_64/pvaDriverApp st.cmd"]
+    environment:
+      - "CAM_PREFIX=XF:07ID-BI{BPM:20}"
+      - "CAM_PVNAME=NBS_CAM:bar:Image"
       - EPICS_CA_MAX_ARRAY_BYTES=10000000
     volumes:
       - ${BEAMLINE_PODS_DIR}/compose/cameras:/cameras:ro

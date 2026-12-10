@@ -1,0 +1,14 @@
+sample_id, sample_name, side, x1, y1, x2, y2, spectrum, signal_scale, noise, charging, description
+STD1, polystyrene_A, 1, 7.25, 15, 17.25, 25, spectra/STD1.csv, 1.0, 1, 0, see answer key
+STD2, polystyrene_B, 1, 7.25, 45, 17.25, 55, spectra/STD2.csv, 1.0, 1, 0, see answer key
+STD3, pmma, 1, 7.25, 75, 17.25, 85, spectra/STD3.csv, 1.0, 1, 1, see answer key
+STD4, calcite, 1, 7.25, 105, 17.25, 115, spectra/STD4.csv, 1.0, 1, 0, see answer key
+STD5, carbon_black, 1, 7.25, 135, 17.25, 145, spectra/STD5.csv, 0.05, 1, 0, see answer key
+STD6, polyethylene, 1, 7.25, 165, 17.25, 175, spectra/STD6.csv, 1.0, 1, 0, see answer key
+U1, U1, 2, 7.25, 10, 17.25, 20, spectra/U1.csv, 1.0, 4, 0, see answer key
+U2, U2, 2, 9.75, 42.5, 14.75, 47.5, spectra/U2.csv, 1.0, 1, 0, see answer key
+U3, U3, 2, 7.25, 60, 17.25, 70, spectra/U3.csv, 1.0, 4, 0, see answer key
+U4, U4, 2, 7.25, 85, 17.25, 95, spectra/U4.csv, 1.0, 1, 0, see answer key
+U5, U5, 2, 7.25, 110, 17.25, 120, spectra/U5.csv, 1.0, 4, 0, see answer key
+U6, U6, 2, 7.25, 135, 17.25, 145, spectra/U6.csv, 1.0, 1, 1, see answer key
+U7, U7, 2, 7.25, 160, 17.25, 170, spectra/U7.csv, 0.005, 1, 0, see answer key

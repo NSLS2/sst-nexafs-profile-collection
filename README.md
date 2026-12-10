@@ -27,10 +27,20 @@ builds one service per call). Sim-only services, all on the sim image:
   in sim), serving `XF:07ID1-NEXAFSMap:<node>:...`.
 - `optics-ioc`: traces the beam through `startup/beam_optics.sim.toml` (xrt,
   installed on start) and serves `NBS_OPTICS:...`.
-- `camera-bridge`: renders the screen-camera frames (`startup/cameras.sim.toml`).
-- `cameras`: stock synApps pvaDriver IOCs on the real fs6, dm7 and dm8 camera
-  prefixes (BPM:6, 13, 14), fed by the bridge. `adsim` serves the sample camera
-  (BPM:20).
+- `camera-bridge`: renders the camera frames (`startup/cameras.sim.toml`): the
+  screens from the optics rays, and the sample camera's view of the bar and
+  its samples from the manipulator readbacks.
+- `cameras`: stock synApps pvaDriver IOCs on the real fs6, dm7, dm8 and sample
+  camera prefixes (BPM:6, 13, 14, 20), fed by the bridge.
+
+In sim mode the startup also loads the sample bar from claude-pods
+(`startup/samples/samples.csv`; the sim's ground truth, with each sample's
+spectrum, is `samples/sim_truth.csv`, set in `sim_conf.toml`), sets the
+alignment detector thresholds (`i1`, `sc`) and a 1 s detector exposure, and
+fills `cycle`/`data_session` for the camera file paths when no proposal is set.
+Calibrate the bar with `calibrate_beam_offset` and then `calibrate_bar`
+(nbs-bl's plans, through ucal); the calibration is saved and restored at
+startup.
 
 `map-ioc`, `optics-ioc` and `camera-bridge` need `--dev` until the sim image
 has an nbs-sim with their commands: they install nbs-sim from the

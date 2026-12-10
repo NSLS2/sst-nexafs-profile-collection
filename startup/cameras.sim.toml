@@ -62,3 +62,19 @@ pixel_mm = 0.01           # PLACEHOLDER: 6.4 x 4.8 mm, 1.94 m before the sample
 flip_x = true
 blur_mm = 0.05
 counts_per_unit = 1.0e9
+
+# The sample camera (sample_cam, BPM:20; nbs_sim.camera.bar.BarCameraSpec):
+# renders the sample bar and its samples as seen from a fixed camera, 45
+# degrees down at the beam spot, as the manipulator moves. The scene is the
+# manipulator's sample_file in sim_conf.toml (samples/sim_truth.csv, relative
+# to this file's directory). Readbacks are the motor records' .RBV fields.
+# PLACEHOLDER view (claude-pods' camera): CHECK against the real camera.
+[[camera]]
+name = "bar"
+kind = "bar"
+cam_prefix = "XF:07ID-BI{BPM:20}cam1:"
+image_pv = "NBS_CAM:bar:Image"
+sim_conf = "sim_conf.toml"
+azimuth_deg = -30          # on the sample-face side at the default 45 degree incidence
+counts_full = 4.0e4        # nbs-sim default 2e5 saturates the samples at 1 s
+motor_pvs = { x = "XF:07ID1-BI{NXFS-Ax:SampX}Mtr.RBV", y = "XF:07ID1-BI{NXFS-Ax:SampY}Mtr.RBV", z = "XF:07ID1-BI{NXFS-Ax:SampZ}Mtr.RBV", r = "XF:07ID1-BI{NXFS-Ax:SampRot}Mtr.RBV" }

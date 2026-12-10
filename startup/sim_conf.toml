@@ -35,6 +35,12 @@ softbeamenable = {_target = "nbs_sim.devices.signals.EndstationControl", value =
 # constants per mm: dE = hypot(2.0 eV/mm * gap * (E/285)^2, 0.02 eV), Jamie's
 # resolution estimate. Starts at 50 um.
 Exit_Slit = { _target = "nbs_sim.devices.slits.ExitSlit", dispersion = 2.0, ref_energy = 285.0, floor = 0.02, saturation_gap = 0.1, precision = 3, user_limits = [0, 0.5], value = 0.05 }
+# Sample bar ground truth (paths relative to this file): true positions,
+# spectra and signal_scale of the samples, from claude-pods (Run 2). The sim
+# startup loads samples/samples.csv as the beamline's sample list, so the two
+# can disagree. The sample current comes from where the optics rays land on
+# the bar (beam_optics.sim.toml "sample"). Charging as in claude-pods.
+manipulator = { sample_file = "samples/sim_truth.csv", beam_rays = "NBS_OPTICS:sample:Rays", charging = { first_amplitude = 2.0, first_tau = 120.0, repeat_amplitude = 0.5, repeat_tau = 40.0, recover_tau = 3600.0, gap = 10.0, energy_reset = 5.0, spot_size = 1.0 } }
 i0 = { kind = "i0" }
 i1 = { kind = "i1" }
 ref = { kind = "ref" }

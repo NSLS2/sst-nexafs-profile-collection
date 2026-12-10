@@ -11,6 +11,11 @@ rescale = 1
 [sc]
 rescale = 1
 
+# The sim's back diode signal is positive like the others (needed for edge
+# finding: i1 is the indirect_alignment detector)
+[i1]
+rescale = 1
+
 [ref]
 rescale = 1
 

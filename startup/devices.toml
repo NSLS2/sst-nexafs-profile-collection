@@ -8,6 +8,9 @@ name = "adr"
 _node = "nexafs"
 _target = "sst_base.devices.SRSADCFactory"
 _group = "detectors"
+# Sample drain current: high with the bar in the beam (edge finding
+# falls back to it when no indirect_alignment detector is loaded)
+_role = "direct_alignment"
 prefix = "XF:07ID-BI[ADC:1-Ch:4]"
 srs_prefix = "XF:07ID-ES{SR570:02}SR1:"
 name = "nexafs_sc"
@@ -65,6 +68,9 @@ rescale = -1
 [i1]
 _target = "sst_base.detectors.ADCBuffer"
 _group = "detectors"
+# Back diode, shadowed by the bar: edge finding uses it first
+# (beamline.toml [detectors.alignment], which nbs-bl does not read)
+_role = "indirect_alignment"
 prefix = "XF:07ID-BI[ADC:2-Ch:3]"
 name = "nexafs_i1"
 rescale = -1
