@@ -1,0 +1,8 @@
+# Publish the beamline info Redis (nbs-bl status, beam map; also the agent
+# log) on the host for nbs-cli, nbs-agents-runner and nbs-agents-web, as
+# claude-pods does. The host ports match claude-pods': the two pod sets are
+# never run at the same time.
+services:
+  redisInfo:
+    ports:
+      - 60737:60737
