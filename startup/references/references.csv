@@ -1,0 +1,11 @@
+position_id,name,lo,hi,width,kind,transmission,spectrum
+0,C,16.0,20.0,10.0,mesh,0.8,spectra/C.csv
+1,HOPG,26.2,30.2,10.0,mesh,0.8,spectra/HOPG.csv
+2,CaF2,36.1,40.1,10.0,mesh,0.8,spectra/CaF2.csv
+3,TiN,54.2,58.2,10.0,mesh,0.8,spectra/TiN.csv
+4,V,73.0,77.0,10.0,mesh,0.8,spectra/V.csv
+5,Mn,91.9,95.9,10.0,mesh,0.8,spectra/Mn.csv
+6,CrFeCoNi,110.9,114.9,10.0,mesh,0.8,spectra/CrFeCoNi.csv
+7,Blank,131.5,135.5,10.0,blank,1.0,
+8,Photodiode,149.0,153.0,10.0,photodiode,0.0,
+9,Phosphor,4.0,6.0,10.0,phosphor,0.0,

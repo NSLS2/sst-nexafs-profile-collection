@@ -9,7 +9,7 @@
 "ADCBuffer" = "nbs_sim.devices.detectors.ADCVoltage"
 "ophScalar" = "nbs_sim.devices.detectors.GenericDetector"
 "EPS_Shutter" = "nbs_sim.devices.shutters.SSTShutter"
-"MultiMeshBuilder" = "nbs_sim.devices.manipulator.MultiMesh"
+"MultiMeshBuilder" = "nbs_sim.devices.manipulator.RayMultiMesh"
 "ManipulatorBuilder" = "nbs_sim.devices.manipulator.Manipulator"
 "ManipulatorBuilderNEXAFS" = "nbs_sim.devices.manipulator.ManipulatorNEXAFS"
 "EnergySoftFactory" = "nbs_sim.devices.energy.SST1Energy"
@@ -29,6 +29,11 @@
 ring_current = {_target = "nbs_sim.devices.signals.RingCurrent"}
 en = { _role = "energy", _load_order=1 }
 beamselection = {_target = "nbs_sim.devices.signals.ModeControl"}
+# Multimesh reference ladder (I0Up, ucal's positions), traced with the optics
+# rays at the ladder; the ref detector reads the spectrum of the positions in
+# the beam (references/, built from measured ucal nexafs_ref data). Starts on
+# the blank (133.5 mm): motor 0 would put half the beam on the frame.
+multimesh = { reference_file = "references/references.csv", beam_rays = "NBS_OPTICS:multimesh:Rays", initial_position = 133.5 }
 beamon = {_target = "nbs_sim.devices.signals.ConstantSignal", value = 1}
 softbeamenable = {_target = "nbs_sim.devices.signals.EndstationControl", value = "NEXAFS"}
 # Slit C (Exit_Slit, eslit) as at the beamline: the motor reads -2 x gap

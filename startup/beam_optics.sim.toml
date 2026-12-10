@@ -209,6 +209,14 @@ name = "multimesh"          # I0Up reference ladder, right after M4C
 node = "multimesh"
 type = "marker"
 s = 52.8                    # PLACEHOLDER
+rays = true                 # NBS_OPTICS:multimesh:Rays, traced onto the ladder (sim RayMultiMesh)
+
+[[element]]
+name = "multimesh_mesh"     # what the ladder passes (meshes 0.8, frame clipping,
+node = "multimesh"          # 0 on the photodiode/phosphor), computed by the sim
+type = "attenuator"         # RayMultiMesh from the rays above
+s = 52.81
+transmission = { pv = "XF:07ID1-BI{I0Up-Ax:transmission" }
 
 [[element]]
 name = "dm7_screen"         # FS13 in DM7, seen by dm7_cam
