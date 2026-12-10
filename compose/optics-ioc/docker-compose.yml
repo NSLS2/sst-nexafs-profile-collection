@@ -1,0 +1,19 @@
+networks:
+  bluesky-services_bluesky:
+    external: true
+
+# Optics IOC (sim only): traces the beam through startup/beam_optics.sim.toml
+# and serves NBS_OPTICS: PVs; the map IOC reads their Transmission through
+# startup/beam_map.sim.toml. Uses the sim image (caproto, nbs-sim); needs
+# --dev until the image has an nbs-sim with nbs-optics-ioc.
+services:
+  optics-ioc:
+    image: ${NBS_IMAGE_REG:-ghcr.io/xraygui/nbs-pods/}sim:${NBS_IMAGE_TAG:-latest}
+    working_dir: /usr/local/share/ipython/profile_collection
+    environment:
+      - NBS_SIM_MODE=1
+    command: pixi run optics-ioc
+    dns:
+      - 10.89.0.1
+    networks:
+      - bluesky-services_bluesky

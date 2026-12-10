@@ -53,7 +53,7 @@
 #
 # Screens FS6, FS13 and FS14 sit at 45 degrees to the beam; their cameras
 # show up as up and outboard to the left (Jamie). The screens here are
-# beam-normal; the camera mapping is for the cameras step.
+# beam-normal; the camera mapping (flip) is in cameras.sim.toml.
 #
 # Not modelled: the FE fixed mask and the rest of the front end, screens
 # other than FS6,
@@ -146,6 +146,7 @@ type = "screen"
 s = 34.690                  # z 35.930 (M-branch cooled screen frame)
 extent_mm = [-10.0, 10.0, -10.0, 10.0]   # PLACEHOLDER
 blur_mm = 0.05
+rays = true                 # published for the camera bridge (cameras.sim.toml)
 inserted = { pv = "XF:07IDA1-BI{FS:06-Ax:Y}Mtr.RBV", between = [-11.0, -9.0] }
 
 [[element]]
@@ -215,6 +216,7 @@ type = "screen"
 s = 53.3                    # PLACEHOLDER
 extent_mm = [-10.0, 10.0, -10.0, 10.0]   # PLACEHOLDER
 blur_mm = 0.05
+rays = true                 # published for the camera bridge (cameras.sim.toml)
 inserted = { pv = "XF:07ID2-BI{Diag:07-Ax:Y}Mtr.RBV", between = [-11.0, -9.0] }
 
 [[element]]
@@ -224,6 +226,7 @@ type = "screen"
 s = 59.064                  # 1.94 m before the sample (Jamie)
 extent_mm = [-10.0, 10.0, -10.0, 10.0]   # PLACEHOLDER
 blur_mm = 0.05
+rays = true                 # published for the camera bridge (cameras.sim.toml)
 inserted = { pv = "XF:07ID2-BI{Diag:08-Ax:Y}Mtr.RBV", between = [29.0, 31.0] }
 
 [[element]]

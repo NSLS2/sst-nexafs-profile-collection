@@ -8,15 +8,10 @@ networks:
   bluesky-services_bluesky:
     external: true
 
+# Simulated areaDetector (simDetector) for the NEXAFS sample camera
+# (sample_cam, BPM:20). The screen cameras fs6/dm7/dm8 (BPM:6/13/14) are
+# pvaDriver IOCs fed by the optics in compose/cameras instead.
 services:
-  fs13:
-    image: docker.io/prjemian/synapps:latest
-    environment:
-      - PREFIX='XF:07ID-BI{BPM:13}'
-    command: bash -c "/root/bin/adsim.sh start && tail -f /dev/null"
-    volumes: *proposals-volume
-    networks:
-      - bluesky-services_bluesky
   nexafs:
     image: docker.io/prjemian/synapps:latest
     environment:

@@ -1,0 +1,64 @@
+# Screen cameras for nbs-sim-camera (camera-bridge pod, sim only). Each
+# camera renders the optics rays on its screen (beam_optics.sim.toml, beam
+# frame: x outboard, y up, mm) into frames served at image_pv, which the
+# camera's pvaDriver IOC (compose/cameras) subscribes to. The IOCs use the
+# real camera prefixes, so devices.toml's fs6_cam, dm7_cam and dm8_cam work
+# unchanged. Keys: nbs_sim.camera.render.CameraSpec.
+#
+# The screens sit at 45 degrees to the beam, and their cameras show the beam
+# up as up and outboard to the left (Jamie), hence flip_x. The optics model
+# the screens as beam-normal, so there is no 45-degree stretch. CHECK
+# against real images: sensor sizes, pixel scales and brightness are
+# placeholders, chosen so the simulated spot fills a sensible part of the
+# view.
+#
+# A screen's rays reach it whether or not it is in: visible_when shows them
+# only while the optics IOC reports the screen inserted (enum Off/On).
+# path_clear_pv darkens the view when something upstream blocks the beam.
+
+[[camera]]
+name = "fs6"
+cam_prefix = "XF:07ID-BI{BPM:6}cam1:"
+image_pv = "NBS_CAM:fs6:Image"
+rays_pv = "NBS_OPTICS:fs6:Rays"
+visible_when = { pv = "NBS_OPTICS:fs6:Inserted", eq = 1 }
+path_clear_pv = "XF:07ID1-NEXAFSMap:fs6:PathClear"
+current_pv = "SR:OPS-BI{DCCT:1}I:Real-I"
+nx = 640
+ny = 480
+pixel_mm = 0.04           # PLACEHOLDER: 25.6 x 19.2 mm view of the pink beam
+flip_x = true
+# The optics trace ~4000 rays: blur well beyond a real phosphor so the spot
+# isn't a scatter of single-ray dots (Stats are unaffected)
+blur_mm = 0.3
+counts_per_unit = 2.0e8
+
+[[camera]]
+name = "dm7"
+cam_prefix = "XF:07ID-BI{BPM:13}cam1:"
+image_pv = "NBS_CAM:dm7:Image"
+rays_pv = "NBS_OPTICS:dm7_screen:Rays"
+visible_when = { pv = "NBS_OPTICS:dm7_screen:Inserted", eq = 1 }
+path_clear_pv = "XF:07ID1-NEXAFSMap:dm7:PathClear"
+current_pv = "SR:OPS-BI{DCCT:1}I:Real-I"
+nx = 640
+ny = 480
+pixel_mm = 0.02           # PLACEHOLDER: 12.8 x 9.6 mm, just after M4C
+flip_x = true
+blur_mm = 0.1
+counts_per_unit = 1.0e9
+
+[[camera]]
+name = "dm8"
+cam_prefix = "XF:07ID-BI{BPM:14}cam1:"
+image_pv = "NBS_CAM:dm8:Image"
+rays_pv = "NBS_OPTICS:dm8_screen:Rays"
+visible_when = { pv = "NBS_OPTICS:dm8_screen:Inserted", eq = 1 }
+path_clear_pv = "XF:07ID1-NEXAFSMap:dm8:PathClear"
+current_pv = "SR:OPS-BI{DCCT:1}I:Real-I"
+nx = 640
+ny = 480
+pixel_mm = 0.01           # PLACEHOLDER: 6.4 x 4.8 mm, 1.94 m before the sample
+flip_x = true
+blur_mm = 0.05
+counts_per_unit = 1.0e9

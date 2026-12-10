@@ -1,0 +1,20 @@
+# Camera bridge (sim only): nbs-sim-camera renders screen-camera frames from
+# the optics rays (startup/cameras.sim.toml) and serves them over PV Access to
+# the cameras pod. Uses the sim image (caproto, p4p, nbs-sim); needs --dev
+# until the image has an nbs-sim with nbs-sim-camera.
+services:
+  camera-bridge:
+    image: ${NBS_IMAGE_REG:-ghcr.io/xraygui/nbs-pods/}sim:${NBS_IMAGE_TAG:-latest}
+    working_dir: /usr/local/share/ipython/profile_collection
+    environment:
+      - NBS_SIM_MODE=1
+    command: pixi run camera-bridge
+    # Cameras hang their triggers without the bridge: bring it back
+    restart: unless-stopped
+    dns:
+      - 10.89.0.1
+    networks:
+      - bluesky-services_bluesky
+networks:
+  bluesky-services_bluesky:
+    external: true

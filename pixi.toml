@@ -113,6 +113,9 @@ viewer-dev = "scripts/viewer-dev.sh"
 [feature.sim.tasks]
 sim = "scripts/sim-start.sh"
 sim-dev = "scripts/sim-dev.sh"
+map-ioc = "scripts/map-ioc-start.sh"
+optics-ioc = "scripts/optics-ioc-start.sh"
+camera-bridge = "scripts/camera-bridge-start.sh"
 
 [environments]
 terminal = {features=["profile", "nbs", "terminal"], solve-group="profile"}

@@ -1,7 +1,12 @@
 [presets]
-demo = ["bluesky-services", "adsim", "sim", "gui", "queueserver"]
-develop = ["bluesky-services", "adsim", "--dev", "sim", "gui", "queueserver"]
-test = ["bluesky-services", "adsim", "sim", "--test", "queueserver"]
+# The profile's real camera class waits for the screen cameras (fs6, dm7,
+# dm8) at load, so every preset that loads the profile starts the cameras
+# pod. map-ioc, optics-ioc and camera-bridge need --dev until the sim image
+# has an nbs-sim with nbs-map-ioc, nbs-optics-ioc and nbs-sim-camera; without
+# them the cameras connect but show nothing, and the beam map PVs are absent.
+demo = ["bluesky-services", "adsim", "cameras", "sim", "gui", "queueserver"]
+develop = ["bluesky-services", "adsim", "cameras", "--dev", "sim", "map-ioc", "optics-ioc", "camera-bridge", "gui", "queueserver"]
+test = ["bluesky-services", "adsim", "cameras", "sim", "--test", "queueserver"]
 
 [bluesky-services]
 variants = ["mongo"]
