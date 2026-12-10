@@ -22,7 +22,9 @@ build (fast, repeatable):
     sign change or near zero, no edge jump, noisy), each run shifted so its
     steepest rise sits at the nominal edge energy the knowledge base gives
     agents (C K 284.3, N K 399.4, O K 530.3, Fe L3 706.8, Ni L3 852.7 eV),
-    normalised (linear pre-edge 0, edge jump 1) and the median taken. Each
+    normalised (linear pre-edge 0, edge jump 1), aligned to each other by
+    shape, the median taken, and the median moved so its steepest rise at
+    the sim's resolution (0.35 eV) is at the nominal energy. Each
     material's spectrum is then the synthetic one with every synthetic edge
     inside a measured window replaced by the measured curve, scaled to the
     sum of the steps it replaces. Writes ``OUTDIR/spectra/<material>.csv``
@@ -161,6 +163,42 @@ def run_curve(path: Path):
     return meta, grid, norm, None
 
 
+def _shifted(grid, y, de):
+    """``y`` on ``grid`` moved up in energy by ``de`` eV."""
+    return np.interp(grid - de, grid, y)
+
+
+def _coalign(grid, curves, span=4.0, rounds=3):
+    """Align the runs to each other: each run's shift (within +-``span`` eV)
+    that best matches the slope of the running median. The steepest rise of
+    single runs can land on different features of a structured edge (TiN N K
+    has rises near 397 and 399 eV); matching the whole shape cannot.
+    Returns the median of the aligned runs and each run's extra shift."""
+    trial = np.arange(-span, span + STEP / 2, STEP)
+    shifts = np.zeros(len(curves))
+    for _ in range(rounds):
+        median = np.median([_shifted(grid, c, d) for c, d in zip(curves, shifts)], axis=0)
+        slope = np.gradient(median)
+        for i, c in enumerate(curves):
+            cost = [np.sum((np.gradient(_shifted(grid, c, d)) - slope) ** 2) for d in trial]
+            shifts[i] = trial[int(np.argmin(cost))]
+        shifts -= np.median(shifts)
+    median = np.median([_shifted(grid, c, d) for c, d in zip(curves, shifts)], axis=0)
+    return median, shifts
+
+
+def _anchor(grid, curve, nominal, fwhm=0.35, span=4.0):
+    """Move ``curve`` so its steepest rise, seen at the sim's resolution
+    (``fwhm`` eV, slit C at 1200 l/mm), sits at ``nominal``."""
+    sigma = fwhm / 2.355
+    x = np.arange(-3 * sigma, 3 * sigma + STEP / 2, STEP)
+    kernel = np.exp(-0.5 * (x / sigma) ** 2)
+    smooth = np.convolve(np.pad(curve, len(x) // 2, mode="edge"), kernel / kernel.sum(), mode="valid")
+    near = np.abs(grid - nominal) <= span
+    edge = grid[near][int(np.argmax(np.gradient(smooth, grid)[near]))]
+    return _shifted(grid, curve, nominal - edge), float(nominal - edge)
+
+
 def measured_edges(cache: Path):
     """``{plan: (grid, median normalised curve, [meta of the runs used], [(meta, reason)] dropped)}``."""
     out = {}
@@ -183,7 +221,12 @@ def measured_edges(cache: Path):
             out[plan] = (None, None, [], dropped)
             continue
         grid = good[0][1]
-        curve = np.median(np.array([n for _, _, n in good]), axis=0)
+        curve, shifts = _coalign(grid, [n for _, _, n in good])
+        for (m, _g, _n), extra in zip(good, shifts):
+            m["shift"] = round(m["shift"] + extra, 2)
+        curve, anchor = _anchor(grid, curve, EDGES[plan][2])
+        for m, _g, _n in good:
+            m["shift"] = round(m["shift"] + anchor, 2)
         out[plan] = (grid, curve, [m for m, _, _ in good], dropped)
     return out
 
