@@ -54,9 +54,17 @@ Exit_Slit = { _target = "nbs_sim.devices.slits.ExitSlit", gap_scale = -0.5, ref_
 # can disagree. The sample current comes from where the optics rays land on
 # the bar (beam_optics.sim.toml "sample"). Charging as in claude-pods.
 manipulator = { sample_file = "samples/sim_truth.csv", beam_rays = "NBS_OPTICS:sample:Rays", charging = { first_amplitude = 2.0, first_tau = 120.0, repeat_amplitude = 0.5, repeat_tau = 40.0, recover_tau = 3600.0, gap = 10.0, energy_reset = 5.0, spot_size = 1.0 } }
-i0 = { kind = "i0" }
+# SR570 amplifiers start at 1 uA/V, as ucal.sim_startup sets them when the RE
+# environment opens, so restarting the sim alone keeps the signal levels
+# (the sim IOC's own default is 1 pA/V: ~1e6x higher).
+i0 = { kind = "i0", sens_unit = "uA/V" }
 i1 = { kind = "i1" }
-ref = { kind = "ref" }
+ref = { kind = "ref", sens_unit = "uA/V" }
+sc = { kind = "sc", sens_unit = "uA/V" }
+pey = { sens_unit = "uA/V" }
+i0_slit_diode_ib = { sens_unit = "uA/V" }
+i0_slit_diode_ob = { sens_unit = "uA/V" }
+dm8_diode = { sens_unit = "uA/V" }
 m4d = { kind = "i0" }
 m4c = { kind = "i0" }
 # Diagnostics start out of the beam (beam_map.toml blocks on them otherwise).
