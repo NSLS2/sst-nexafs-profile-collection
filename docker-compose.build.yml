@@ -44,3 +44,31 @@ services:
       context: .
       dockerfile: images/microcal-daq/Containerfile
     image: nexafs-microcal-daq:latest
+
+  dastard:
+    build:
+      context: images/dastard
+      dockerfile: Containerfile
+      args:
+        DASTARD_REF: v0.3.10
+    image: nexafs-dastard:latest
+
+  bahama:
+    build:
+      context: images/bahama
+      dockerfile: Containerfile
+      additional_contexts:
+        bahama: ${BAHAMA_SRC:-${HOME}/work/nsls-ii-sst/bahama}
+      args:
+        BAHAMA_REF: ${BAHAMA_REF:-unknown}
+    image: nexafs-bahama:latest
+
+  tes-ioc:
+    build:
+      context: images/tes-ioc
+      dockerfile: Containerfile
+      additional_contexts:
+        tes-ioc: ${TES_IOC_SRC:-${HOME}/work/nsls-ii-sst/tes-ioc}
+      args:
+        TES_IOC_REF: ${TES_IOC_REF:-unknown}
+    image: nexafs-tes-ioc:latest

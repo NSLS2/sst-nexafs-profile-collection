@@ -1,0 +1,23 @@
+# BAHAMA (simulated TES data over UDP) for the TES sim chain.
+# Source comes from the named build context `bahama` (BAHAMA_SRC, default
+# ~/work/nsls-ii-sst/bahama) until the repo has a remote. scripts/build-images.sh
+# passes BAHAMA_REF = `git rev-parse --short HEAD` of that context.
+#
+# Build:  NBS_IMAGE_REG=localhost/nexafs- pixi run -e pods pods-build-local bahama
+# Run:    podman run --rm localhost/nexafs-bahama bahama -h
+FROM docker.io/library/golang:1.25-bookworm AS build
+WORKDIR /src
+COPY --from=bahama go.mod go.sum ./
+RUN go mod download
+COPY --from=bahama . .
+RUN CGO_ENABLED=0 go build -trimpath -o /out/bahama ./cmd/bahama
+
+FROM docker.io/library/debian:bookworm-slim
+ARG BAHAMA_REF=unknown
+LABEL org.opencontainers.image.title="bahama" \
+      org.opencontainers.image.source="local:nsls-ii-sst/bahama (github.com/NSLS-II-SST/bahama, no remote yet)" \
+      org.opencontainers.image.revision="${BAHAMA_REF}" \
+      org.opencontainers.image.version="${BAHAMA_REF}"
+COPY --from=build /out/bahama /usr/local/bin/bahama
+COPY --from=bahama configs/default.toml /etc/bahama/default.toml
+CMD ["bahama", "-h"]

@@ -1,0 +1,29 @@
+# Pinned dastard (usnistgov/dastard) for the TES sim chain
+# BAHAMA -> dastard -> tes-ioc. Replaces the unpinned microcal-daq image.
+#
+# Build:  NBS_IMAGE_REG=localhost/nexafs- pixi run -e pods pods-build-local dastard
+# Run:    podman run --rm localhost/nexafs-dastard dastard --version
+FROM docker.io/library/golang:1.25-bookworm AS build
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends libzmq3-dev libsodium-dev pkg-config git make \
+ && rm -rf /var/lib/apt/lists/*
+ARG DASTARD_REF=v0.3.10
+# The tag's Makefile embeds `git rev-parse`, so keep the .git directory.
+RUN git clone --depth 1 --branch ${DASTARD_REF} https://github.com/usnistgov/dastard.git /src
+WORKDIR /src
+RUN make build
+
+FROM docker.io/library/debian:bookworm-slim
+ARG DASTARD_REF=v0.3.10
+LABEL org.opencontainers.image.title="dastard" \
+      org.opencontainers.image.source="https://github.com/usnistgov/dastard" \
+      org.opencontainers.image.revision="${DASTARD_REF}" \
+      org.opencontainers.image.version="${DASTARD_REF}"
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends libzmq5 libsodium23 ca-certificates \
+ && rm -rf /var/lib/apt/lists/*
+COPY --from=build /src/dastard /usr/local/bin/dastard
+VOLUME /root/.dastard /data
+# 5500-5504: RPC + ZMQ publishers; 4000/udp: Resonator/Abaco data
+EXPOSE 5500-5504 4000/udp
+CMD ["dastard"]
