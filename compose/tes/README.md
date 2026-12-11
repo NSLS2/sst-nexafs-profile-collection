@@ -21,12 +21,22 @@ Dastard needs a big UDP receive buffer, or it panics when the source starts:
 
     cd <this profile checkout>
     export NBS_IMAGE_REG=localhost/nexafs-
-    scripts/build-images.sh dastard bahama tes-ioc
+    pixi run -e pods pods-build-local dastard bahama tes-ioc
 
-Tags: dastard `v0.3.10`, bahama and tes-ioc the source short sha; each is
-also tagged `latest`, which compose uses (override with `TES_DASTARD_TAG`,
-`TES_BAHAMA_TAG`, `TES_IOC_TAG`). Defaults for the sources are
-`~/work/nsls-ii-sst/{bahama,tes-ioc}` (`BAHAMA_SRC`, `TES_IOC_SRC`).
+bahama and tes-ioc are built from the committed ref, not the working
+directory: the script makes a `git archive` export of `BAHAMA_REF` /
+`TES_IOC_REF` (default `agent-dev`) and builds from that, so untracked files,
+`.pixi` and local edits never enter the image. Repos are `BAHAMA_SRC` /
+`TES_IOC_SRC` (default `~/work/nsls-ii-sst/{bahama,tes-ioc}`; a worktree path
+also works). To test unintegrated branches:
+
+    BAHAMA_REF=t/tes-sim TES_IOC_REF=t/tes-sim pixi run -e pods pods-build-local bahama tes-ioc
+
+`BUILD_IMAGES_DRY_RUN=1` prints the resolved ref/sha without building.
+
+Tags: dastard `v0.3.10`, bahama and tes-ioc the short sha of the resolved
+ref; each is also tagged `latest`, which compose uses (override with
+`TES_DASTARD_TAG`, `TES_BAHAMA_TAG`, `TES_IOC_TAG`).
 
 ## Start / stop
 
@@ -39,7 +49,7 @@ lock first, see claude-pods):
 
 `--dev` mounts a local tes-ioc checkout (`TES_IOC_SRC`, default
 `~/work/nsls-ii-sst/tes-ioc`) over `/opt/tes-ioc`. BAHAMA and dastard are
-compiled: rebuild their images after changes (`scripts/build-images.sh bahama`).
+compiled: rebuild their images after changes (`pixi run -e pods pods-build-local bahama`).
 
 Containers are named `tes_dastard_1`, `tes_bahama_1`, `tes_tes-ioc_1`
 (`<compose dir>_<service>_1`, as for `map-ioc_map-ioc_1`).
@@ -68,8 +78,10 @@ are ENUMs and read `On`/`Off`. Set up once:
        sleep 3
        get "${P}RUNNING" "${P}NCHAN" "${P}SOURCE" # On, 4, Resonator source
 
-3. Triggers (expect about 4 x 20 = 80/s; Poisson error 3*sqrt(80) ~ 27 per
-   1 s window, so average several reads):
+3. Triggers (BAHAMA generates about 4 x 20 = 80 pulses/s, but expect
+   TRIGGERRATE around 45-60/s: dastard's 10 ms record dead time loses about
+   20-40% at these rates; trial: 47-60/s. Poisson noise is large per 1 s
+   window, so average several reads):
 
        put "${P}SET_PULSE_TRIGGER" 1
        for i in 1 2 3 4 5 6; do sleep 2; get --terse "${P}TRIGGERRATE"; done
@@ -106,15 +118,22 @@ are ENUMs and read `On`/`Off`. Set up once:
 7. Restart robustness: dastard alone, tes-ioc untouched:
 
        podman restart $DAS
-       sleep 3;  get "${P}CONNECTED"              # Off (silent for 10 s)
+       sleep 3;  get "${P}CONNECTED"              # may briefly read Off during the restart
        sleep 15; get "${P}CONNECTED"              # On again
        sleep 10                                   # let BAHAMA pick up dastard's new address
        put "${P}START_SOURCE" 1
        sleep 3;  get "${P}RUNNING" "${P}NCHAN"    # On, 4
 
+CONNECTED goes Off only if dastard is silent for more than 10 s, so it may
+read On or Off right after the restart; it must be On again afterwards.
+
 BAHAMA re-resolves `dastard` every 2 s and logs `target dastard:4000 now
 <new ip> (was <old ip>)` when the restarted dastard gets a new address. A
-START_SOURCE issued before that line appears times out; issue it again.
+START_SOURCE issued before that line appears times out (seen in the trial);
+issue it again after the line appears (trial: RUNNING On, NCHAN 4). If
+dastard's log instead shows "address already in use" for UDP :4000 (an
+upstream v0.3.10 leak after a failed Resonator start), restart dastard and
+then START_SOURCE.
 
 ## Results
 

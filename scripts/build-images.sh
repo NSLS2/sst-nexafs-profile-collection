@@ -3,11 +3,16 @@
 #   no args : the pre-existing services only (DEFAULT_SERVICES below)
 #   <svc>...: the named services (also the TES images, which are built only
 #             when named: dastard, bahama, tes-ioc)
-# TES images are pinned:
+# TES images are pinned and built from git, never from a working directory:
 #   dastard -> DASTARD_REF (below, single source of truth)
-#   bahama  -> short sha of $BAHAMA_SRC   (default ~/work/nsls-ii-sst/bahama)
-#   tes-ioc -> short sha of $TES_IOC_SRC  (default ~/work/nsls-ii-sst/tes-ioc)
-# with "-dirty" appended when the source tree has uncommitted changes.
+#   bahama  -> `git archive` of $BAHAMA_REF in $BAHAMA_SRC
+#              (default ref agent-dev; default dir ~/work/nsls-ii-sst/bahama)
+#   tes-ioc -> `git archive` of $TES_IOC_REF in $TES_IOC_SRC
+#              (default ref agent-dev; default dir ~/work/nsls-ii-sst/tes-ioc)
+# The ref is resolved to a sha; the image tag and version label are its short
+# sha. The build context is a temp export of exactly that commit (removed on
+# exit), so untracked files, .pixi and local edits cannot enter the image.
+# A worktree path also works as SRC (git archive reads the shared repo).
 set -euo pipefail
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
@@ -18,8 +23,10 @@ cd -- "${ROOT_DIR}"
 DASTARD_REF="v0.3.10"
 DEFAULT_SERVICES=(bluesky queueserver gui sim microcal-daq)
 
-export BAHAMA_SRC="${BAHAMA_SRC:-${HOME}/work/nsls-ii-sst/bahama}"
-export TES_IOC_SRC="${TES_IOC_SRC:-${HOME}/work/nsls-ii-sst/tes-ioc}"
+BAHAMA_SRC="${BAHAMA_SRC:-${HOME}/work/nsls-ii-sst/bahama}"
+TES_IOC_SRC="${TES_IOC_SRC:-${HOME}/work/nsls-ii-sst/tes-ioc}"
+BAHAMA_REF="${BAHAMA_REF:-agent-dev}"
+TES_IOC_REF="${TES_IOC_REF:-agent-dev}"
 export DASTARD_REF
 
 services=("$@")
@@ -28,41 +35,56 @@ if [[ ${#services[@]} -eq 0 ]]; then
 fi
 want() { local s; for s in "${services[@]}"; do [[ $s == "$1" ]] && return 0; done; return 1; }
 
-# src_ref <dir> <marker-file>: short sha (+ -dirty), or fail loudly.
-src_ref() {
-  local dir="$1" marker="$2" ref
-  if [[ ! -f "${dir}/${marker}" ]]; then
-    echo "build-images.sh: ${dir}/${marker} not found; set the source dir env var to a checkout" >&2
+# resolve_sha <dir> <ref>: full commit sha, or fail loudly.
+resolve_sha() {
+  local dir="$1" ref="$2" sha
+  if ! sha="$(git -C "${dir}" rev-parse --verify "${ref}^{commit}" 2>/dev/null)"; then
+    echo "build-images.sh: cannot resolve ref '${ref}' in ${dir} (set the *_SRC / *_REF env vars)" >&2
     exit 1
   fi
-  if ! ref="$(git -C "${dir}" rev-parse --short HEAD 2>/dev/null)"; then
-    echo "build-images.sh: ${dir} is not a git repo with commits; cannot compute ref" >&2
-    exit 1
-  fi
-  if [[ -n "$(git -C "${dir}" status --porcelain)" ]]; then
-    ref="${ref}-dirty"
-  fi
-  echo "${ref}"
+  echo "${sha}"
 }
 
+TMP_EXPORTS=""
+cleanup() { [[ -n "${TMP_EXPORTS}" ]] && rm -rf -- "${TMP_EXPORTS}"; return 0; }
+trap cleanup EXIT
+
+# export_ctx <dir> <sha>: print path of a fresh export of that commit.
+export_ctx() {
+  local dir="$1" sha="$2" out
+  out="$(mktemp -d "${TMP_EXPORTS}/ctx.XXXXXX")"
+  git -C "${dir}" archive "${sha}" | tar -x -C "${out}"
+  echo "${out}"
+}
+
+# Compose build args / additional contexts (see docker-compose.build.yml).
+export BAHAMA_SHA="" TES_IOC_SHA="" BAHAMA_CTX="" TES_IOC_CTX=""
 if want bahama; then
-  BAHAMA_REF="$(src_ref "${BAHAMA_SRC}" go.mod)"
-  export BAHAMA_REF
+  full="$(resolve_sha "${BAHAMA_SRC}" "${BAHAMA_REF}")"
+  BAHAMA_SHA="$(git -C "${BAHAMA_SRC}" rev-parse --short "${full}")"
 fi
 if want tes-ioc; then
-  TES_IOC_REF="$(src_ref "${TES_IOC_SRC}" pyproject.toml)"
-  export TES_IOC_REF
+  full="$(resolve_sha "${TES_IOC_SRC}" "${TES_IOC_REF}")"
+  TES_IOC_SHA="$(git -C "${TES_IOC_SRC}" rev-parse --short "${full}")"
 fi
 
 if [[ -n "${BUILD_IMAGES_DRY_RUN:-}" ]]; then
   echo "services: ${services[*]}"
-  echo "DASTARD_REF=${DASTARD_REF} BAHAMA_REF=${BAHAMA_REF:-} TES_IOC_REF=${TES_IOC_REF:-}"
+  echo "DASTARD_REF=${DASTARD_REF}"
+  [[ -z "${BAHAMA_SHA}" ]] || echo "bahama: ref=${BAHAMA_REF} sha=${BAHAMA_SHA} context=git archive of ${BAHAMA_SRC}"
+  [[ -z "${TES_IOC_SHA}" ]] || echo "tes-ioc: ref=${TES_IOC_REF} sha=${TES_IOC_SHA} context=git archive of ${TES_IOC_SRC}"
   exit 0
 fi
+
+# Created here, not in export_ctx: that runs in a $(...) subshell and the
+# EXIT trap must see the variable.
+if [[ -n "${BAHAMA_SHA}${TES_IOC_SHA}" ]]; then TMP_EXPORTS="$(mktemp -d)"; fi
+if [[ -n "${BAHAMA_SHA}" ]]; then BAHAMA_CTX="$(export_ctx "${BAHAMA_SRC}" "${BAHAMA_SHA}")"; fi
+if [[ -n "${TES_IOC_SHA}" ]]; then TES_IOC_CTX="$(export_ctx "${TES_IOC_SRC}" "${TES_IOC_SHA}")"; fi
 
 podman-compose --podman-build-args="--ulimit nofile=65536:65536" -f docker-compose.build.yml build "${services[@]}"
 
 # Add the version tag next to :latest (compose only sets one tag).
 if want dastard; then podman tag nexafs-dastard:latest "nexafs-dastard:${DASTARD_REF}"; fi
-if want bahama; then podman tag nexafs-bahama:latest "nexafs-bahama:${BAHAMA_REF}"; fi
-if want tes-ioc; then podman tag nexafs-tes-ioc:latest "nexafs-tes-ioc:${TES_IOC_REF}"; fi
+if want bahama; then podman tag nexafs-bahama:latest "nexafs-bahama:${BAHAMA_SHA}"; fi
+if want tes-ioc; then podman tag nexafs-tes-ioc:latest "nexafs-tes-ioc:${TES_IOC_SHA}"; fi

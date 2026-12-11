@@ -1,5 +1,7 @@
 version: '3'
 
+# BAHAMA_CTX / TES_IOC_CTX / *_SHA are set by scripts/build-images.sh (a git
+# archive export of the chosen ref). Build bahama/tes-ioc through the script.
 services:
   bluesky:
     build:
@@ -58,9 +60,9 @@ services:
       context: images/bahama
       dockerfile: Containerfile
       additional_contexts:
-        bahama: ${BAHAMA_SRC:-${HOME}/work/nsls-ii-sst/bahama}
+        bahama: ${BAHAMA_CTX:-images/bahama}
       args:
-        BAHAMA_REF: ${BAHAMA_REF:-unknown}
+        BAHAMA_REF: ${BAHAMA_SHA:-unknown}
     image: nexafs-bahama:latest
 
   tes-ioc:
@@ -68,7 +70,7 @@ services:
       context: images/tes-ioc
       dockerfile: Containerfile
       additional_contexts:
-        tes-ioc: ${TES_IOC_SRC:-${HOME}/work/nsls-ii-sst/tes-ioc}
+        tes-ioc: ${TES_IOC_CTX:-images/tes-ioc}
       args:
-        TES_IOC_REF: ${TES_IOC_REF:-unknown}
+        TES_IOC_REF: ${TES_IOC_SHA:-unknown}
     image: nexafs-tes-ioc:latest

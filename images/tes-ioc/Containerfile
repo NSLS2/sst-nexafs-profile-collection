@@ -1,7 +1,7 @@
 # tes-ioc (caproto IOC for dastard) for the TES sim chain.
-# Source comes from the named build context `tes-ioc` (TES_IOC_SRC, default
-# ~/work/nsls-ii-sst/tes-ioc); scripts/build-images.sh passes TES_IOC_REF =
-# `git rev-parse --short HEAD` of that context.
+# Source comes from the named build context `tes-ioc`: a git archive export of
+# TES_IOC_REF (default agent-dev) made by scripts/build-images.sh, which also
+# passes TES_IOC_REF = the short sha of that commit.
 #
 # The pixi env is installed outside the source dir (detached-environments in
 # /opt/pixi-envs) and symlinked at /opt/tes-ioc-env, which is first on PATH.
@@ -14,7 +14,7 @@
 # --dev: mount the source at /opt/tes-ioc, same command. If the dev checkout
 # changes dependencies, rebuild the image.
 #
-# Build:  NBS_IMAGE_REG=localhost/nexafs- pixi run -e pods pods-build-local tes-ioc
+# Build:  NBS_IMAGE_REG=localhost/nexafs- scripts/build-images.sh tes-ioc
 FROM ghcr.io/prefix-dev/pixi:0.83.0
 ARG TES_IOC_REF=unknown
 LABEL org.opencontainers.image.title="tes-ioc" \
@@ -24,8 +24,6 @@ LABEL org.opencontainers.image.title="tes-ioc" \
 RUN mkdir -p /opt/pixi-envs \
  && pixi config set --global detached-environments /opt/pixi-envs
 COPY --from=tes-ioc . /opt/tes-ioc
-# host-side .pixi/.git must not shadow the detached env
-RUN rm -rf /opt/tes-ioc/.pixi /opt/tes-ioc/.git
 WORKDIR /opt/tes-ioc
 RUN pixi install --locked
 RUN ln -s /opt/pixi-envs/tes-ioc-*/envs/default /opt/tes-ioc-env && test -x /opt/tes-ioc-env/bin/tes-ioc

@@ -1,9 +1,9 @@
 # BAHAMA (simulated TES data over UDP) for the TES sim chain.
-# Source comes from the named build context `bahama` (BAHAMA_SRC, default
-# ~/work/nsls-ii-sst/bahama) until the repo has a remote. scripts/build-images.sh
-# passes BAHAMA_REF = `git rev-parse --short HEAD` of that context.
+# Source comes from the named build context `bahama`: a git archive export of
+# BAHAMA_REF (default agent-dev) made by scripts/build-images.sh, which also
+# passes BAHAMA_REF = the short sha of that commit.
 #
-# Build:  NBS_IMAGE_REG=localhost/nexafs- pixi run -e pods pods-build-local bahama
+# Build:  NBS_IMAGE_REG=localhost/nexafs- scripts/build-images.sh bahama
 # Run:    podman run --rm localhost/nexafs-bahama bahama -h
 FROM docker.io/library/golang:1.25-bookworm AS build
 WORKDIR /src
