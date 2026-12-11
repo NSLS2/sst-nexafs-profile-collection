@@ -50,7 +50,7 @@ services:
       context: images/dastard
       dockerfile: Containerfile
       args:
-        DASTARD_REF: v0.3.10
+        DASTARD_REF: ${DASTARD_REF:-v0.3.10}
     image: nexafs-dastard:latest
 
   bahama:
