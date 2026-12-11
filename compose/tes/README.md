@@ -146,6 +146,33 @@ dastard's log instead shows "address already in use" for UDP :4000 (an
 upstream v0.3.10 leak after a failed Resonator start), restart dastard and
 then START_SOURCE.
 
+## End-to-end check with MASS
+
+Record a noise run, then a pulse run (each: `pods start tes`, START_SOURCE,
+trigger, FILE_START, wait, FILE_END, `pods stop tes`):
+
+    BERMUDA_PULSE_RATE=0 ... ; put "${P}SET_NOISE_TRIGGER" 1   # run NNNN (noise, ~20 s)
+    ...                      ; put "${P}SET_PULSE_TRIGGER" 1   # run NNNN+1 (pulses, ~60 s)
+
+Then run `mass_check.py` in the old microcal-daq image (mass 0.8.9 under
+/root/daq; `-w /tmp` matters, from /root/caldaq the source dirs shadow the
+packages):
+
+    podman run --rm -w /tmp -v ${TES_DATA_DIR:-/tmp/tes-data}:/data \
+        -v $PWD/compose/tes/mass_check.py:/mass_check.py:ro \
+        localhost/microcal-daq:latest \
+        /root/daq/bin/python /mass_check.py /data/<date>/<noise run> /data/<date>/<pulse run>
+
+It writes `records.png` (raw pulses and noise records) and
+`filtered_hist.png` (5-lag optimal-filtered pulse heights) under
+`<pulse run>/mass_check/`. Expect five sharp peaks per channel (BERMUDA's
+C/O/Fe/Ni/Cu lines), compressed at the high end by the saturating gain curve.
+MASS caches results in `*_mass.hdf5` next to the data; delete them to recompute.
+
+2026-12-11 (runs 0000 noise / 0001 pulses, 20 s / 60 s): 848-886 pulses per
+channel, all good; 2310 noise records; predicted V/dV 5000-6000; five peaks
+per channel as expected.
+
 ## Results
 
 Live trial 2026-12-11 on grettir (rmem_max 67108864), images
