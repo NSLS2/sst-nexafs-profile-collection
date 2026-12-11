@@ -8,16 +8,18 @@ networks:
   bluesky-services_bluesky:
     external: true
 
+# dastard writes LJH/OFF files to a host directory (TES_DATA_DIR, default
+# /tmp/tes-data; create it first). A named volume would be deleted by
+# `pods stop` (podman-compose down -v).
 volumes:
   tes-dastard-config:
-  tes-data:
 
 services:
   dastard:
     image: ${NBS_IMAGE_REG:-localhost/nexafs-}dastard:${TES_DASTARD_TAG:-latest}
     volumes:
       - tes-dastard-config:/root/.dastard
-      - tes-data:/data
+      - ${TES_DATA_DIR:-/tmp/tes-data}:/data
     command: ["dastard"]
     dns:
       - 10.89.0.1
@@ -28,7 +30,8 @@ services:
     image: ${NBS_IMAGE_REG:-localhost/nexafs-}bermuda:${TES_BERMUDA_TAG:-latest}
     volumes:
       - ./bermuda.sim.toml:/etc/bermuda/sim.toml:ro
-    command: ["bermuda", "-config", "/etc/bermuda/sim.toml", "-host", "dastard", "-port", "4000"]
+    command: ["bermuda", "-config", "/etc/bermuda/sim.toml", "-host", "dastard", "-port", "4000",
+              "-pulse-rate", "${BERMUDA_PULSE_RATE:-20}"]
     depends_on:
       - dastard
     dns:
@@ -40,7 +43,7 @@ services:
     image: ${NBS_IMAGE_REG:-localhost/nexafs-}tes-ioc:${TES_IOC_TAG:-latest}
     volumes:
       - ./tes-ioc.sim.toml:/etc/tes-ioc/sim.toml:ro
-      - tes-data:/data:ro
+      - ${TES_DATA_DIR:-/tmp/tes-data}:/data:ro
     command: ["tes-ioc", "--config", "/etc/tes-ioc/sim.toml", "--list-pvs"]
     depends_on:
       - dastard

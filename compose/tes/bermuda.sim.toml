@@ -1,6 +1,6 @@
 # BERMUDA sim configuration for the TES pod: the BERMUDA defaults (4 channels,
 # 200 kHz, 20 pulses/s/channel, lines at C/O/Fe/Ni/Cu Ka/La). The CLI flags
-# in docker-compose.yml set -host dastard -port 4000. Unknown keys are rejected.
+# in docker-compose.yml set -host dastard -port 4000 -pulse-rate. Unknown keys are rejected.
 # To change channel count or rates, edit here and keep tes-ioc.sim.toml
 # (Nsamp, EdgeMultiLevel) consistent.
 host = "localhost"
@@ -12,7 +12,8 @@ gaps = 0
 rate_hz = 200000.0
 noise_sigma = 0.002
 baseline_range = 0.2
-pulse_rate_hz = 20.0
+# pulse_rate_hz is set by -pulse-rate from BERMUDA_PULSE_RATE (default 20,
+# 0 = noise only) in docker-compose.yml.
 rise_s = 50e-6
 fall_s = 1e-3
 pulse_sign = 1

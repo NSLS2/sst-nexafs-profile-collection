@@ -7,11 +7,14 @@
 BERMUDA (Better Runtime Mutable Data Assembler) is the standalone rewrite of
 dastard's old BAHAMA simulator (repo NSLS-II-SST/bermuda).
 
-- `bermuda.sim.toml`: BERMUDA defaults (4 channels, 200 kHz, 20 pulses/s/channel).
+- `bermuda.sim.toml`: BERMUDA defaults (4 channels, 200 kHz); the pulse rate
+  comes from `BERMUDA_PULSE_RATE` (pulses/s/channel, default 20, 0 = noise only).
 - `tes-ioc.sim.toml`: tes-ioc config (same layout as its packaged config.toml);
   the comment above `[dastard.pulseTrigger]` has the EdgeMultiLevel arithmetic.
-- dastard config and data live in the named volumes `tes-dastard-config` and
-  `tes-data` (`/root/.dastard`, `/data`); tes-ioc sees `/data` read-only.
+- dastard config lives in the named volume `tes-dastard-config`
+  (`/root/.dastard`). Data goes to the host directory `TES_DATA_DIR` (default
+  `/tmp/tes-data`, mounted at `/data`; tes-ioc sees it read-only), so LJH files
+  survive `pods stop` (which deletes named volumes) and can be read from the host.
 
 ## Host prerequisite
 
@@ -47,8 +50,13 @@ From this profile checkout (check the queue server is idle and take the pods
 lock first, see claude-pods):
 
     export BEAMLINE_PODS_DIR=$PWD NBS_IMAGE_REG=localhost/nexafs-
+    mkdir -p ${TES_DATA_DIR:-/tmp/tes-data}
     pixi run -e pods pods start tes            # or: pods start tes --dev
     pixi run -e pods pods stop tes
+
+Noise-only data (no pulses), e.g. for noise records before a pulse run:
+
+    BERMUDA_PULSE_RATE=0 pixi run -e pods pods start tes
 
 `--dev` mounts a local tes-ioc checkout (`TES_IOC_SRC`, default
 `~/work/nsls-ii-sst/tes-ioc`) over `/opt/tes-ioc`. BERMUDA and dastard are
