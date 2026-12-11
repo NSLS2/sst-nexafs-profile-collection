@@ -1,46 +1,50 @@
+# TES sim chain: BAHAMA (simulated uMUX data over UDP) -> dastard -> tes-ioc.
+# The TES images are not published anywhere; build them locally with
+# scripts/build-images.sh dastard bahama tes-ioc (see README.md), hence the
+# localhost/nexafs- default registry.
 version: '3'
 
 networks:
   bluesky-services_bluesky:
     external: true
+
+volumes:
+  tes-dastard-config:
+  tes-data:
+
 services:
   dastard:
-    image: ${NBS_IMAGE_REG:-ghcr.io/xraygui/nbs-pods/}microcal-daq
+    image: ${NBS_IMAGE_REG:-localhost/nexafs-}dastard:${TES_DASTARD_TAG:-latest}
     volumes:
-      - /tmp/.dastard:/root/.dastard
-      - /tmp/data:/data
+      - tes-dastard-config:/root/.dastard
+      - tes-data:/data
+    command: ["dastard"]
+    dns:
+      - 10.89.0.1
     networks:
       - bluesky-services_bluesky
-    command: bash -c "source /root/daq/bin/activate; dastard"
 
-  # bahama:
-  #   image: microcal-daq
-  #   volumes:
-  #     - /tmp/.dastard:/root/.dastard
-  #     - /tmp/data:/data
-  #     - ${HOME}/work/dastard:/usr/local/src/dastard
-  #   command: >
-  #     bash -c "tail -f /dev/null && cd /usr/local/src/dastard/cmd/bahama && 
-  #       go run bahama.go --host dastard
-  #     "
-  #   networks:
-  #     - bluesky-services_bluesky
-  #   depends_on:
-  #     dastard:
-  #       condition: service_started
-  #
-
-  tes-server:
-    image: microcal-daq
+  bahama:
+    image: ${NBS_IMAGE_REG:-localhost/nexafs-}bahama:${TES_BAHAMA_TAG:-latest}
     volumes:
-      - /tmp/data:/data
-      - /tmp/.scan_server:/root/.scan_server
-      - ${HOME}/work/nsls-ii-sst/tes-ioc:/root/tes-ioc
-    command: >
-      bash -c "
-        tail -f /dev/null &&
-        pip3 install -e /usr/local/src/nsls-ii-sst/tes_scan_server &&
-        nsls_server /usr/local/share/ipython/profile_default/startup/tes_server.toml
-      "
+      - ./bahama.sim.toml:/etc/bahama/sim.toml:ro
+    command: ["bahama", "-config", "/etc/bahama/sim.toml", "-host", "dastard", "-port", "4000"]
+    depends_on:
+      - dastard
+    dns:
+      - 10.89.0.1
+    networks:
+      - bluesky-services_bluesky
+
+  tes-ioc:
+    image: ${NBS_IMAGE_REG:-localhost/nexafs-}tes-ioc:${TES_IOC_TAG:-latest}
+    volumes:
+      - ./tes-ioc.sim.toml:/etc/tes-ioc/sim.toml:ro
+      - tes-data:/data:ro
+    command: ["tes-ioc", "--config", "/etc/tes-ioc/sim.toml", "--list-pvs"]
+    depends_on:
+      - dastard
+    dns:
+      - 10.89.0.1
     networks:
       - bluesky-services_bluesky

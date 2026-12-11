@@ -1,0 +1,48 @@
+# tes-ioc config for the sim chain. Same layout as the packaged
+# tes_ioc/config.toml; only the sim-specific values differ.
+[dastard]
+default_source = "resonator"
+host = "dastard"
+port = 5500
+
+# Dastard binds this UDP address; BAHAMA sends to dastard:4000.
+[dastard.resonator]
+HostPortUDP = ["0.0.0.0:4000"]
+Unwrap = true
+RescaleRaw = true
+Bias = true
+PulseSign = 1
+ResetAfter = 20000
+InvertChan = []
+
+# 10 ms record at 200 kHz: covers BAHAMA's 1 ms fall with 512 pre-samples.
+[dastard.pulseLengths]
+Nsamp = 2048
+Npre = 512
+
+# EdgeMulti compares the sample-to-sample difference raw[i]-raw[i-1] (after
+# unwrap/RescaleRaw, where 1 phi0 = 4096 units) with EdgeMultiLevel, then
+# requires EdgeMultiVerifyNMonotone further rising samples.
+#  - Smallest default pulse (277 eV): 8*(1-exp(-277/2000)) = 1.03 phi0
+#    = ~4240 units peak, rising over ~10 samples (50 us at 200 kHz), so its
+#    steepest step is >= ~420 units.
+#  - Noise sigma 0.002 phi0 = ~8 units; the difference of two samples has
+#    sigma ~11.5 units.
+# Level 100 is ~9 sigma of the noise difference (noise never triggers, and
+# the monotone check rejects it anyway) and well below the pulse steps.
+[dastard.pulseTrigger]
+EdgeMulti = true
+EdgeMultiLevel = 100
+EdgeMultiVerifyNMonotone = 5
+
+[dastard.noiseTrigger]
+AutoTrigger = true
+AutoDelay = 0
+
+[dastard.writeControl]
+WriteLJH22 = true
+WriteOFF = false
+Path = "/data"
+
+[epics]
+prefix = "XF:07ID-ES{UCAL}:"

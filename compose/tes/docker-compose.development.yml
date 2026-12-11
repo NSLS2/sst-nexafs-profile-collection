@@ -1,8 +1,10 @@
-version: '3'
-
+# Run a local tes-ioc checkout (default: the nsls-ii-sst one; set TES_IOC_SRC
+# to a worktree). It is mounted over /opt/tes-ioc, where the image's editable
+# install resolves its source, so the base command is unchanged. If the
+# checkout changes dependencies, rebuild the image.
+# dastard and bahama have no overlay: they are compiled, so rebuild their
+# images (pixi run -e pods pods-build-local bahama) after changes.
 services:
-  tes-server:
-    command: >
-      bash -c "
-        tail -f /dev/null
-      "
+  tes-ioc:
+    volumes:
+      - ${TES_IOC_SRC:-${HOME}/work/nsls-ii-sst/tes-ioc}:/opt/tes-ioc
