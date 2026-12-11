@@ -5,7 +5,7 @@ default_source = "resonator"
 host = "dastard"
 port = 5500
 
-# Dastard binds this UDP address; BAHAMA sends to dastard:4000.
+# Dastard binds this UDP address; BERMUDA sends to dastard:4000.
 [dastard.resonator]
 HostPortUDP = ["0.0.0.0:4000"]
 Unwrap = true
@@ -15,7 +15,7 @@ PulseSign = 1
 ResetAfter = 20000
 InvertChan = []
 
-# 10 ms record at 200 kHz: covers BAHAMA's 1 ms fall with 512 pre-samples.
+# 10 ms record at 200 kHz: covers BERMUDA's 1 ms fall with 512 pre-samples.
 [dastard.pulseLengths]
 Nsamp = 2048
 Npre = 512

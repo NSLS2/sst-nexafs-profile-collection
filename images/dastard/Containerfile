@@ -1,5 +1,5 @@
 # Pinned dastard (usnistgov/dastard) for the TES sim chain
-# BAHAMA -> dastard -> tes-ioc. Replaces the unpinned microcal-daq image.
+# BERMUDA -> dastard -> tes-ioc. Replaces the unpinned microcal-daq image.
 #
 # Build:  NBS_IMAGE_REG=localhost/nexafs- pixi run -e pods pods-build-local dastard
 # Run:    podman run --rm localhost/nexafs-dastard dastard --version

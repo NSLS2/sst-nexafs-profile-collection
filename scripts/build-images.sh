@@ -2,11 +2,11 @@
 # Build profile images with podman-compose.
 #   no args : the pre-existing services only (DEFAULT_SERVICES below)
 #   <svc>...: the named services (also the TES images, which are built only
-#             when named: dastard, bahama, tes-ioc)
+#             when named: dastard, bermuda, tes-ioc)
 # TES images are pinned and built from git, never from a working directory:
 #   dastard -> DASTARD_REF (below, single source of truth)
-#   bahama  -> `git archive` of $BAHAMA_REF in $BAHAMA_SRC
-#              (default ref agent-dev; default dir ~/work/nsls-ii-sst/bahama)
+#   bermuda  -> `git archive` of $BERMUDA_REF in $BERMUDA_SRC
+#              (default ref agent-dev; default dir ~/work/nsls-ii-sst/bermuda)
 #   tes-ioc -> `git archive` of $TES_IOC_REF in $TES_IOC_SRC
 #              (default ref agent-dev; default dir ~/work/nsls-ii-sst/tes-ioc)
 # The ref is resolved to a sha; the image tag and version label are its short
@@ -23,9 +23,9 @@ cd -- "${ROOT_DIR}"
 DASTARD_REF="v0.3.10"
 DEFAULT_SERVICES=(bluesky queueserver gui sim microcal-daq)
 
-BAHAMA_SRC="${BAHAMA_SRC:-${HOME}/work/nsls-ii-sst/bahama}"
+BERMUDA_SRC="${BERMUDA_SRC:-${HOME}/work/nsls-ii-sst/bermuda}"
 TES_IOC_SRC="${TES_IOC_SRC:-${HOME}/work/nsls-ii-sst/tes-ioc}"
-BAHAMA_REF="${BAHAMA_REF:-agent-dev}"
+BERMUDA_REF="${BERMUDA_REF:-agent-dev}"
 TES_IOC_REF="${TES_IOC_REF:-agent-dev}"
 export DASTARD_REF
 
@@ -58,10 +58,10 @@ export_ctx() {
 }
 
 # Compose build args / additional contexts (see docker-compose.build.yml).
-export BAHAMA_SHA="" TES_IOC_SHA="" BAHAMA_CTX="" TES_IOC_CTX=""
-if want bahama; then
-  full="$(resolve_sha "${BAHAMA_SRC}" "${BAHAMA_REF}")"
-  BAHAMA_SHA="$(git -C "${BAHAMA_SRC}" rev-parse --short "${full}")"
+export BERMUDA_SHA="" TES_IOC_SHA="" BERMUDA_CTX="" TES_IOC_CTX=""
+if want bermuda; then
+  full="$(resolve_sha "${BERMUDA_SRC}" "${BERMUDA_REF}")"
+  BERMUDA_SHA="$(git -C "${BERMUDA_SRC}" rev-parse --short "${full}")"
 fi
 if want tes-ioc; then
   full="$(resolve_sha "${TES_IOC_SRC}" "${TES_IOC_REF}")"
@@ -71,20 +71,20 @@ fi
 if [[ -n "${BUILD_IMAGES_DRY_RUN:-}" ]]; then
   echo "services: ${services[*]}"
   echo "DASTARD_REF=${DASTARD_REF}"
-  [[ -z "${BAHAMA_SHA}" ]] || echo "bahama: ref=${BAHAMA_REF} sha=${BAHAMA_SHA} context=git archive of ${BAHAMA_SRC}"
+  [[ -z "${BERMUDA_SHA}" ]] || echo "bermuda: ref=${BERMUDA_REF} sha=${BERMUDA_SHA} context=git archive of ${BERMUDA_SRC}"
   [[ -z "${TES_IOC_SHA}" ]] || echo "tes-ioc: ref=${TES_IOC_REF} sha=${TES_IOC_SHA} context=git archive of ${TES_IOC_SRC}"
   exit 0
 fi
 
 # Created here, not in export_ctx: that runs in a $(...) subshell and the
 # EXIT trap must see the variable.
-if [[ -n "${BAHAMA_SHA}${TES_IOC_SHA}" ]]; then TMP_EXPORTS="$(mktemp -d)"; fi
-if [[ -n "${BAHAMA_SHA}" ]]; then BAHAMA_CTX="$(export_ctx "${BAHAMA_SRC}" "${BAHAMA_SHA}")"; fi
+if [[ -n "${BERMUDA_SHA}${TES_IOC_SHA}" ]]; then TMP_EXPORTS="$(mktemp -d)"; fi
+if [[ -n "${BERMUDA_SHA}" ]]; then BERMUDA_CTX="$(export_ctx "${BERMUDA_SRC}" "${BERMUDA_SHA}")"; fi
 if [[ -n "${TES_IOC_SHA}" ]]; then TES_IOC_CTX="$(export_ctx "${TES_IOC_SRC}" "${TES_IOC_SHA}")"; fi
 
 podman-compose --podman-build-args="--ulimit nofile=65536:65536" -f docker-compose.build.yml build "${services[@]}"
 
 # Add the version tag next to :latest (compose only sets one tag).
 if want dastard; then podman tag nexafs-dastard:latest "nexafs-dastard:${DASTARD_REF}"; fi
-if want bahama; then podman tag nexafs-bahama:latest "nexafs-bahama:${BAHAMA_SHA}"; fi
+if want bermuda; then podman tag nexafs-bermuda:latest "nexafs-bermuda:${BERMUDA_SHA}"; fi
 if want tes-ioc; then podman tag nexafs-tes-ioc:latest "nexafs-tes-ioc:${TES_IOC_SHA}"; fi

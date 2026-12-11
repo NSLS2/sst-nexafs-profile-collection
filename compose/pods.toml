@@ -7,7 +7,7 @@
 demo = ["bluesky-services", "cameras", "sim", "gui", "queueserver"]
 develop = ["bluesky-services", "cameras", "--dev", "sim", "map-ioc", "optics-ioc", "camera-bridge", "gui", "queueserver"]
 test = ["bluesky-services", "cameras", "sim", "--test", "queueserver"]
-# TES sim chain (BAHAMA -> dastard -> tes-ioc), see compose/tes/README.md.
+# TES sim chain (BERMUDA -> dastard -> tes-ioc), see compose/tes/README.md.
 # Standalone until step 1 passes: deliberately not part of demo/develop/test.
 # `pods start tes --dev` runs a local tes-ioc checkout (TES_IOC_SRC).
 tes = ["bluesky-services", "tes"]

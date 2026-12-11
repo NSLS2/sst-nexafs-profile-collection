@@ -1,10 +1,13 @@
 # TES sim pods (step 1)
 
-`dastard`, `bahama` and `tes-ioc` on `bluesky-services_bluesky`:
+`dastard`, `bermuda` and `tes-ioc` on `bluesky-services_bluesky`:
 
-    BAHAMA (simulated uMUX data, UDP :4000) -> dastard v0.3.10 -> tes-ioc (caproto, prefix XF:07ID-ES{UCAL}:)
+    BERMUDA (simulated uMUX data, UDP :4000) -> dastard v0.3.10 -> tes-ioc (caproto, prefix XF:07ID-ES{UCAL}:)
 
-- `bahama.sim.toml`: BAHAMA defaults (4 channels, 200 kHz, 20 pulses/s/channel).
+BERMUDA (Better Runtime Mutable Data Assembler) is the standalone rewrite of
+dastard's old BAHAMA simulator (repo NSLS-II-SST/bermuda).
+
+- `bermuda.sim.toml`: BERMUDA defaults (4 channels, 200 kHz, 20 pulses/s/channel).
 - `tes-ioc.sim.toml`: tes-ioc config (same layout as its packaged config.toml);
   the comment above `[dastard.pulseTrigger]` has the EdgeMultiLevel arithmetic.
 - dastard config and data live in the named volumes `tes-dastard-config` and
@@ -21,22 +24,22 @@ Dastard needs a big UDP receive buffer, or it panics when the source starts:
 
     cd <this profile checkout>
     export NBS_IMAGE_REG=localhost/nexafs-
-    pixi run -e pods pods-build-local dastard bahama tes-ioc
+    pixi run -e pods pods-build-local dastard bermuda tes-ioc
 
-bahama and tes-ioc are built from the committed ref, not the working
-directory: the script makes a `git archive` export of `BAHAMA_REF` /
+bermuda and tes-ioc are built from the committed ref, not the working
+directory: the script makes a `git archive` export of `BERMUDA_REF` /
 `TES_IOC_REF` (default `agent-dev`) and builds from that, so untracked files,
-`.pixi` and local edits never enter the image. Repos are `BAHAMA_SRC` /
-`TES_IOC_SRC` (default `~/work/nsls-ii-sst/{bahama,tes-ioc}`; a worktree path
+`.pixi` and local edits never enter the image. Repos are `BERMUDA_SRC` /
+`TES_IOC_SRC` (default `~/work/nsls-ii-sst/{bermuda,tes-ioc}`; a worktree path
 also works). To test unintegrated branches:
 
-    BAHAMA_REF=t/tes-sim TES_IOC_REF=t/tes-sim pixi run -e pods pods-build-local bahama tes-ioc
+    BERMUDA_REF=t/tes-sim TES_IOC_REF=t/tes-sim pixi run -e pods pods-build-local bermuda tes-ioc
 
 `BUILD_IMAGES_DRY_RUN=1` prints the resolved ref/sha without building.
 
-Tags: dastard `v0.3.10`, bahama and tes-ioc the short sha of the resolved
+Tags: dastard `v0.3.10`, bermuda and tes-ioc the short sha of the resolved
 ref; each is also tagged `latest`, which compose uses (override with
-`TES_DASTARD_TAG`, `TES_BAHAMA_TAG`, `TES_IOC_TAG`).
+`TES_DASTARD_TAG`, `TES_BERMUDA_TAG`, `TES_IOC_TAG`).
 
 ## Start / stop
 
@@ -48,10 +51,10 @@ lock first, see claude-pods):
     pixi run -e pods pods stop tes
 
 `--dev` mounts a local tes-ioc checkout (`TES_IOC_SRC`, default
-`~/work/nsls-ii-sst/tes-ioc`) over `/opt/tes-ioc`. BAHAMA and dastard are
-compiled: rebuild their images after changes (`pixi run -e pods pods-build-local bahama`).
+`~/work/nsls-ii-sst/tes-ioc`) over `/opt/tes-ioc`. BERMUDA and dastard are
+compiled: rebuild their images after changes (`pixi run -e pods pods-build-local bermuda`).
 
-Containers are named `tes_dastard_1`, `tes_bahama_1`, `tes_tes-ioc_1`
+Containers are named `tes_dastard_1`, `tes_bermuda_1`, `tes_tes-ioc_1`
 (`<compose dir>_<service>_1`, as for `map-ioc_map-ioc_1`).
 
 ## Manual check (definition of done)
@@ -65,7 +68,7 @@ are ENUMs and read `On`/`Off`. Set up once:
     put() { podman exec $IOC caproto-put "$@"; }
 
 0. Precondition: `cat /proc/sys/net/core/rmem_max` >= 4194304 (see above).
-   `podman ps` shows the three containers; `podman logs tes_bahama_1` shows
+   `podman ps` shows the three containers; `podman logs tes_bermuda_1` shows
    its report and status lines; `podman logs $DAS` shows no panic.
 
 1. Connected within 10 s of dastard being up:
@@ -78,7 +81,7 @@ are ENUMs and read `On`/`Off`. Set up once:
        sleep 3
        get "${P}RUNNING" "${P}NCHAN" "${P}SOURCE" # On, 4, Resonator source
 
-3. Triggers (BAHAMA generates about 4 x 20 = 80 pulses/s, but expect
+3. Triggers (BERMUDA generates about 4 x 20 = 80 pulses/s, but expect
    TRIGGERRATE around 45-60/s: dastard's 10 ms record dead time loses about
    20-40% at these rates; trial: 47-60/s. Poisson noise is large per 1 s
    window, so average several reads):
@@ -108,26 +111,26 @@ are ENUMs and read `On`/`Off`. Set up once:
        put "${P}START_SOURCE" 1
        sleep 3; get "${P}RUNNING"                 # On
 
-6. Ten minutes running: no data drops, and BAHAMA CPU within the benchmark
-   prediction (bahama repo, Task 5):
+6. Ten minutes running: no data drops, and BERMUDA CPU within the benchmark
+   prediction (bermuda repo, Task 5):
 
        sleep 600
        podman logs $DAS 2>&1 | grep -c DATADROP   # 0
-       podman stats --no-stream tes_bahama_1
+       podman stats --no-stream tes_bermuda_1
 
 7. Restart robustness: dastard alone, tes-ioc untouched:
 
        podman restart $DAS
        sleep 3;  get "${P}CONNECTED"              # may briefly read Off during the restart
        sleep 15; get "${P}CONNECTED"              # On again
-       sleep 10                                   # let BAHAMA pick up dastard's new address
+       sleep 10                                   # let BERMUDA pick up dastard's new address
        put "${P}START_SOURCE" 1
        sleep 3;  get "${P}RUNNING" "${P}NCHAN"    # On, 4
 
 CONNECTED goes Off only if dastard is silent for more than 10 s, so it may
 read On or Off right after the restart; it must be On again afterwards.
 
-BAHAMA re-resolves `dastard` every 2 s and logs `target dastard:4000 now
+BERMUDA re-resolves `dastard` every 2 s and logs `target dastard:4000 now
 <new ip> (was <old ip>)` when the restarted dastard gets a new address. A
 START_SOURCE issued before that line appears times out (seen in the trial);
 issue it again after the line appears (trial: RUNNING On, NCHAN 4). If
@@ -138,18 +141,18 @@ then START_SOURCE.
 ## Results
 
 Live trial 2026-12-11 on grettir (rmem_max 67108864), images
-nexafs-dastard:v0.3.10, nexafs-bahama:f31fff5, nexafs-tes-ioc:5e7e955.
+nexafs-dastard:v0.3.10, nexafs-bahama:f31fff5 (BERMUDA before its rename from BAHAMA), nexafs-tes-ioc:5e7e955.
 
 | Step | Result |
 |------|--------|
-| 0 | three containers up, BAHAMA report/status lines, no dastard panic |
+| 0 | three containers up, BERMUDA report/status lines, no dastard panic |
 | 1 | CONNECTED On |
 | 2 | RUNNING On, NCHAN 4, SOURCE Resonator |
 | 3 | pulse trigger 47-60/s (80/s generated; about 20% lost to the 10 ms record dead time); noise trigger 388/s |
 | 4 | WRITING On, FILENAME `/data/20261211/0000/20261211_run0000_chan1.off`, LJH files grow; FILE_END -> WRITING Off, sizes stable |
 | 5 | STOP -> RUNNING Off, NCHAN 0; START -> RUNNING On, NCHAN 4 |
-| 6 | 10 min soak: 0 DATADROP, no BAHAMA drops/behind; CPU bahama 5.8%, dastard 5.1%, tes-ioc 5.2%; RUNNING still On, TRIGGERRATE 47 |
-| 7 | CONNECTED Off then On; BAHAMA followed dastard's new IP; second START_SOURCE -> RUNNING On, NCHAN 4, no BAHAMA restart |
+| 6 | 10 min soak: 0 DATADROP, no BERMUDA drops/behind; CPU bermuda 5.8%, dastard 5.1%, tes-ioc 5.2%; RUNNING still On, TRIGGERRATE 47 |
+| 7 | CONNECTED Off then On; BERMUDA followed dastard's new IP; second START_SOURCE -> RUNNING On, NCHAN 4, no BERMUDA restart |
 
 Known quirks:
 

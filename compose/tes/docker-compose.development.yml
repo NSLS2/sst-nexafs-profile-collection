@@ -2,8 +2,8 @@
 # to a worktree). It is mounted over /opt/tes-ioc, where the image's editable
 # install resolves its source, so the base command is unchanged. If the
 # checkout changes dependencies, rebuild the image.
-# dastard and bahama have no overlay: they are compiled, so rebuild their
-# images (pixi run -e pods pods-build-local bahama) after changes.
+# dastard and bermuda have no overlay: they are compiled, so rebuild their
+# images (pixi run -e pods pods-build-local bermuda) after changes.
 services:
   tes-ioc:
     volumes:

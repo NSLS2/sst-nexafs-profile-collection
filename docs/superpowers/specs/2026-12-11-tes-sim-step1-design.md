@@ -1,5 +1,9 @@
 # TES sim, step 1: BAHAMA -> dastard -> tes-ioc
 
+> Note (2026-12-11, after step 1): BAHAMA was renamed BERMUDA (Better Runtime
+> Mutable Data Assembler, repo NSLS-II-SST/bermuda). This document keeps the
+> old name as written.
+
 Date: 2026-12-11. Thread slug: `tes-sim`. Status: approved by Jamie 2026-12-11.
 
 ## Intent

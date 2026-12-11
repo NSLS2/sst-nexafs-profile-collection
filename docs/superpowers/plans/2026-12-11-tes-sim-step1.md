@@ -1,5 +1,9 @@
 # TES sim step 1 (BAHAMA -> dastard -> tes-ioc) Implementation Plan
 
+> Note (2026-12-11, after step 1): BAHAMA was renamed BERMUDA (Better Runtime
+> Mutable Data Assembler, repo NSLS-II-SST/bermuda). This document keeps the
+> old name as written.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Run a new standalone BAHAMA (simulated µmux TES data) into pinned upstream dastard v0.3.10, driven by an updated tes-ioc, as pods in the NEXAFS profile, and prove the chain is connected, running, triggering and writing with caget/caput.

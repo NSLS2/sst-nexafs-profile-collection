@@ -1,6 +1,6 @@
-# TES sim chain: BAHAMA (simulated uMUX data over UDP) -> dastard -> tes-ioc.
+# TES sim chain: BERMUDA (simulated uMUX data over UDP) -> dastard -> tes-ioc.
 # The TES images are not published anywhere; build them locally with
-# scripts/build-images.sh dastard bahama tes-ioc (see README.md), hence the
+# scripts/build-images.sh dastard bermuda tes-ioc (see README.md), hence the
 # localhost/nexafs- default registry.
 version: '3'
 
@@ -24,11 +24,11 @@ services:
     networks:
       - bluesky-services_bluesky
 
-  bahama:
-    image: ${NBS_IMAGE_REG:-localhost/nexafs-}bahama:${TES_BAHAMA_TAG:-latest}
+  bermuda:
+    image: ${NBS_IMAGE_REG:-localhost/nexafs-}bermuda:${TES_BERMUDA_TAG:-latest}
     volumes:
-      - ./bahama.sim.toml:/etc/bahama/sim.toml:ro
-    command: ["bahama", "-config", "/etc/bahama/sim.toml", "-host", "dastard", "-port", "4000"]
+      - ./bermuda.sim.toml:/etc/bermuda/sim.toml:ro
+    command: ["bermuda", "-config", "/etc/bermuda/sim.toml", "-host", "dastard", "-port", "4000"]
     depends_on:
       - dastard
     dns:
