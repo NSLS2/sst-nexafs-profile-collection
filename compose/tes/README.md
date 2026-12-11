@@ -81,7 +81,8 @@ are ENUMs and read `On`/`Off`. Set up once:
 
        put "${P}FILE_START" 1
        sleep 5
-       get "${P}WRITING" "${P}FILENAME"           # On, a path under /data
+       get "${P}WRITING"                          # On
+       podman exec $IOC caproto-get -S "${P}FILENAME"   # a path under /data (CHAR waveform, -S prints it as text)
        podman exec $DAS sh -c 'ls -l /data/*/* | head; sleep 3; ls -l /data/*/* | head'   # sizes grow
        put "${P}FILE_END" 1
        sleep 2
@@ -107,11 +108,33 @@ are ENUMs and read `On`/`Off`. Set up once:
        podman restart $DAS
        sleep 3;  get "${P}CONNECTED"              # Off (silent for 10 s)
        sleep 15; get "${P}CONNECTED"              # On again
+       sleep 10                                   # let BAHAMA pick up dastard's new address
        put "${P}START_SOURCE" 1
-       sleep 3;  get "${P}RUNNING"                # On
+       sleep 3;  get "${P}RUNNING" "${P}NCHAN"    # On, 4
 
-(BAHAMA keeps sending to `dastard:4000` across the dastard restart.)
+BAHAMA re-resolves `dastard` every 2 s and logs `target dastard:4000 now
+<new ip> (was <old ip>)` when the restarted dastard gets a new address. A
+START_SOURCE issued before that line appears times out; issue it again.
 
 ## Results
 
-Recorded by the live trial (Task 9); none yet.
+Live trial 2026-12-11 on grettir (rmem_max 67108864), images
+nexafs-dastard:v0.3.10, nexafs-bahama:f31fff5, nexafs-tes-ioc:5e7e955.
+
+| Step | Result |
+|------|--------|
+| 0 | three containers up, BAHAMA report/status lines, no dastard panic |
+| 1 | CONNECTED On |
+| 2 | RUNNING On, NCHAN 4, SOURCE Resonator |
+| 3 | pulse trigger 47-60/s (80/s generated; about 20% lost to the 10 ms record dead time); noise trigger 388/s |
+| 4 | WRITING On, FILENAME `/data/20261211/0000/20261211_run0000_chan1.off`, LJH files grow; FILE_END -> WRITING Off, sizes stable |
+| 5 | STOP -> RUNNING Off, NCHAN 0; START -> RUNNING On, NCHAN 4 |
+| 6 | 10 min soak: 0 DATADROP, no BAHAMA drops/behind; CPU bahama 5.8%, dastard 5.1%, tes-ioc 5.2%; RUNNING still On, TRIGGERRATE 47 |
+| 7 | CONNECTED Off then On; BAHAMA followed dastard's new IP; second START_SOURCE -> RUNNING On, NCHAN 4, no BAHAMA restart |
+
+Known quirks:
+
+- FILENAME ends in `.off` even when only LJH files are written (tes-ioc
+  reports dastard's OFF base name; pre-existing).
+- dastard v0.3.10 (upstream): if a Resonator start fails, the UDP :4000 bind
+  leaks ("address already in use") until dastard is restarted.
